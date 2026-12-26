@@ -89,6 +89,7 @@ python src/build.py
 - 仅在主动检查更新时访问 npm 镜像、GitHub Releases 或 DSH 官方更新源；
 - `.gitignore` 已默认排除 `config.json`、`state.json`、日志文件与构建产物。
 - **代码协议**：全部源码基于 [MIT License](LICENSE) 开源。
+- **免责声明**：本项目为独立的第三方社区开源工具，与 DeepSeek 官方无任何隶属、背书或官方关联关系。
 - **可选素材说明**：
   - `src/sfx/*.wav` 为脚本程序化原创合成音效，按 CC0 / MIT 开放使用；
   - `src/jiminai_avatar.png` 为受画师 ZipZipPipe 风格启发的可选看板娘彩蛋配图，**不包含**在 MIT 代码授权范围内；如需二次分发或商用，请自行替换 `src/jiminai_avatar.png` 并从源码重新打包（`python src/build.py`）。

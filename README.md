@@ -89,6 +89,7 @@ python src/build.py
 - Network requests occur only when you trigger update checks (npm registry, GitHub Releases, or the official DSH update feed).
 - `.gitignore` excludes `config.json`, `state.json`, log files, and build artifacts by default.
 - **Code License**: Source code is licensed under the [MIT License](LICENSE).
+- **Disclaimer**: This is an unofficial, independent community utility and is not affiliated with, endorsed by, or officially connected to DeepSeek.
 - **Optional Assets**:
   - `src/sfx/*.wav` are original procedurally synthesized audio cues dedicated under CC0 / MIT.
   - `src/jiminai_avatar.png` is an optional fan-art-inspired mascot graphic (inspired by ZipZipPipe's art style) included for personal enjoyment and is **not** covered by the MIT code license; if you fork or redistribute commercially, please replace `src/jiminai_avatar.png` and rebuild from source (`python src/build.py`).
