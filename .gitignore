@@ -1,0 +1,26 @@
+# Python / PyInstaller build outputs
+__pycache__/
+*.py[cod]
+*$py.class
+build/
+dist/
+*.spec
+*.exe
+
+# Local runtime state, user configs & logs (NEVER commit personal state)
+config.json
+state.json
+*.log
+auto-log.txt
+update-log.txt
+*.bak
+*.bak-*
+backup*/
+
+# Virtual environments & IDE
+venv/
+.venv/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

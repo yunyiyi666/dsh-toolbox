@@ -1,0 +1,4585 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DSH 工具箱</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --bg-elevated: #0f172a;
+    --card: #131d33;
+    --card-hover: #182540;
+    --card-border: rgba(148, 163, 184, 0.13);
+    --card-border-hover: rgba(56, 189, 248, 0.36);
+    --text: #e2e8f0;
+    --text-strong: #f8fafc;
+    --text-muted: #94a3b8;
+    --text-faint: #64748b;
+    --accent: #38bdf8;
+    --accent-2: #6366f1;
+    --accent-soft: rgba(56, 189, 248, 0.13);
+    --success: #22c55e;
+    --success-soft: rgba(34, 197, 94, 0.14);
+    --warn: #f59e0b;
+    --warn-soft: rgba(245, 158, 11, 0.15);
+    --danger: #ef4444;
+    --danger-soft: rgba(239, 68, 68, 0.15);
+    --purple: #a78bfa;
+    --purple-soft: rgba(167, 139, 250, 0.15);
+    --terminal-bg: #070c17;
+    --terminal-text: #cbd5e1;
+    --terminal-border: rgba(148, 163, 184, 0.16);
+    --drawer-bar-bg: #0d1526;
+    --drawer-bar-text: #cbd5e1;
+    --drawer-count: #64748b;
+    --drawer-btn-bg: rgba(148, 163, 184, 0.12);
+    --drawer-btn-border: rgba(148, 163, 184, 0.18);
+    --drawer-btn-text: #cbd5e1;
+    --drawer-btn-hover-bg: rgba(56, 189, 248, 0.22);
+    --drawer-btn-hover-text: #ffffff;
+    --log-ok: #4ade80;
+    --log-warn: #fbbf24;
+    --log-err: #f87171;
+    --log-step: #38bdf8;
+    --log-sep: #475569;
+    --log-meta: #818cf8;
+    --shadow: 0 10px 30px rgba(2, 6, 23, 0.42);
+    --radius: 14px;
+    --radius-sm: 9px;
+    --font: "Segoe UI Variable", "Segoe UI", "Microsoft YaHei UI", system-ui, -apple-system, sans-serif;
+    --mono: "Cascadia Code", "JetBrains Mono", "Consolas", "Microsoft YaHei UI", monospace;
+  }
+
+  [data-theme="light"] {
+    --bg: #f1f5fb;
+    --bg-elevated: #ffffff;
+    --card: #ffffff;
+    --card-hover: #f8fbff;
+    --card-border: rgba(15, 23, 42, 0.09);
+    --card-border-hover: rgba(2, 132, 199, 0.38);
+    --text: #1e293b;
+    --text-strong: #0f172a;
+    --text-muted: #64748b;
+    --text-faint: #94a3b8;
+    --accent: #0284c7;
+    --accent-2: #4f46e5;
+    --accent-soft: rgba(2, 132, 199, 0.10);
+    --success: #16a34a;
+    --success-soft: rgba(22, 163, 74, 0.12);
+    --warn: #d97706;
+    --warn-soft: rgba(217, 119, 6, 0.12);
+    --danger: #dc2626;
+    --danger-soft: rgba(220, 38, 38, 0.11);
+    --purple: #7c3aed;
+    --purple-soft: rgba(124, 58, 237, 0.11);
+    --terminal-bg: #f8fafc;
+    --terminal-text: #334155;
+    --terminal-border: rgba(15, 23, 42, 0.10);
+    --drawer-bar-bg: #ffffff;
+    --drawer-bar-text: #1e293b;
+    --drawer-count: #64748b;
+    --drawer-btn-bg: #f1f5f9;
+    --drawer-btn-border: rgba(15, 23, 42, 0.10);
+    --drawer-btn-text: #334155;
+    --drawer-btn-hover-bg: rgba(2, 132, 199, 0.12);
+    --drawer-btn-hover-text: #0284c7;
+    --log-ok: #15803d;
+    --log-warn: #b45309;
+    --log-err: #dc2626;
+    --log-step: #0369a1;
+    --log-sep: #cbd5e1;
+    --log-meta: #4f46e5;
+    --shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  button:focus { outline: none; }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 13.5px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.25);
+    border-radius: 99px;
+  }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.42); }
+
+  /* App Shell */
+  .app {
+    display: flex;
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: 232px;
+    flex-shrink: 0;
+    background: var(--bg-elevated);
+    border-right: 1px solid var(--card-border);
+    display: flex;
+    flex-direction: column;
+    padding: 18px 14px 14px;
+    gap: 16px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 4px 6px;
+  }
+
+  .brand-logo {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(99,102,241,0.28));
+    border: 1px solid rgba(56,189,248,0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+    box-shadow: 0 4px 14px rgba(56,189,248,0.18);
+  }
+
+  .brand-logo img {
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+    display: block;
+  }
+
+  .brand-title {
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--text-strong);
+    letter-spacing: 0.2px;
+  }
+
+  .brand-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 2px;
+  }
+
+  .ver-pill {
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 1px 7px;
+    border-radius: 99px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-family: var(--mono);
+  }
+
+  .nav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 11px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    text-align: left;
+    width: 100%;
+    position: relative;
+  }
+
+  .nav-item svg { width: 18px; height: 18px; flex-shrink: 0; opacity: 0.85; }
+
+  .nav-item:hover {
+    background: var(--accent-soft);
+    color: var(--text-strong);
+  }
+
+  .nav-item.active {
+    background: linear-gradient(135deg, rgba(56,189,248,0.18), rgba(99,102,241,0.16));
+    border-color: rgba(56,189,248,0.32);
+    color: var(--text-strong);
+    font-weight: 600;
+  }
+
+  .nav-item.active svg { color: var(--accent); opacity: 1; }
+
+  .nav-badge {
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 99px;
+    background: var(--warn-soft);
+    color: var(--warn);
+    font-family: var(--mono);
+  }
+
+  .nav-badge.danger {
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+
+  .sidebar-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 12px;
+    border-top: 1px solid var(--card-border);
+  }
+
+  .dsh-pill-card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 11px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .dsh-pill-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .status-dot-wrap {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-strong);
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--text-faint);
+    flex-shrink: 0;
+  }
+
+  .dot.ok { background: var(--success); box-shadow: 0 0 8px rgba(34,197,94,0.7); }
+  .dot.warn { background: var(--warn); box-shadow: 0 0 8px rgba(245,158,11,0.7); }
+  .dot.danger { background: var(--danger); box-shadow: 0 0 8px rgba(239,68,68,0.7); }
+
+  .sidebar-mini-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: var(--text-muted);
+    padding: 0 2px;
+  }
+
+  /* Jiminai signature & whale-widget-style squishy petpet Easter Egg */
+  .jiminai-sign {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    width: 100%;
+    padding: 5px 8px;
+    border-radius: 9px;
+    border: 1px dashed transparent;
+    background: transparent;
+    color: var(--text-faint);
+    font-family: inherit;
+    font-size: 11.2px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+  }
+  .jiminai-sign:hover {
+    color: var(--text);
+    border-color: rgba(244, 114, 182, 0.34);
+    background: linear-gradient(135deg, rgba(244, 114, 182, 0.08), rgba(251, 191, 36, 0.09));
+  }
+  .jiminai-mini-ava {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+    flex-shrink: 0;
+    transform-origin: 50% 100%;
+    transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    cursor: pointer;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.22));
+  }
+  .hetero-eyes {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .eye-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .eye-dot.pink {
+    background: #f472b6;
+    box-shadow: 0 0 6px rgba(244, 114, 182, 0.85);
+  }
+  .eye-dot.gold {
+    background: #fbbf24;
+    box-shadow: 0 0 6px rgba(251, 191, 36, 0.85);
+  }
+  .jiminai-card-hero {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 16px 18px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(244, 114, 182, 0.11), rgba(99, 102, 241, 0.10), rgba(251, 191, 36, 0.10));
+    border: 1px solid var(--card-border-hover);
+    margin-bottom: 14px;
+    position: relative;
+  }
+  .jiminai-ava-stage {
+    position: relative;
+    width: 100px;
+    height: 100px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+  .jiminai-ava-glow {
+    position: absolute;
+    inset: 6px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(244, 114, 182, 0.22) 0%, rgba(56, 189, 248, 0.14) 55%, transparent 75%);
+    pointer-events: none;
+    transition: transform 0.25s ease, opacity 0.25s ease;
+  }
+  .jiminai-ava-stage:hover .jiminai-ava-glow { transform: scale(1.1); opacity: 1; }
+  .jiminai-ava-img {
+    width: 94px;
+    height: 94px;
+    object-fit: contain;
+    position: relative;
+    z-index: 2;
+    transform-origin: 50% 100%;
+    transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.18s ease;
+    filter: drop-shadow(0 6px 14px rgba(15, 23, 42, 0.28));
+    pointer-events: none;
+    -webkit-user-drag: none;
+  }
+  .jiminai-ava-stage:hover .jiminai-ava-img {
+    filter: drop-shadow(0 8px 18px rgba(244, 114, 182, 0.36));
+  }
+  .jiminai-pop-bubble {
+    position: absolute;
+    top: -14px;
+    left: 50%;
+    transform: translateX(-50%) scale(0.7);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 6;
+    background: var(--bg-elevated);
+    color: var(--text-strong);
+    border: 1.5px solid var(--card-border-hover);
+    border-radius: 99px;
+    padding: 3px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+    transition: opacity 0.18s ease, transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .jiminai-pop-bubble.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(-6px) scale(1);
+  }
+  .pat-particle {
+    position: fixed;
+    pointer-events: none;
+    z-index: 2000;
+    font-size: 14px;
+    font-weight: 700;
+    animation: patFloat 0.82s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  @keyframes patFloat {
+    0% { opacity: 1; transform: translate(0, 0) scale(0.75) rotate(0deg); }
+    60% { opacity: 0.95; }
+    100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.25) rotate(var(--rot)); }
+  }
+  .jiminai-quote {
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--text);
+    padding: 10px 14px;
+    height: 68px;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    border-left: 3px solid #f472b6;
+    background: rgba(148, 163, 184, 0.06);
+    border-radius: 0 9px 9px 0;
+  }
+  .jiminai-hint {
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+
+  /* Main Workspace */
+  .main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .topbar {
+    min-height: 66px;
+    flex-shrink: 0;
+    padding: 10px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--card-border);
+    background: var(--bg-elevated);
+    gap: 14px;
+  }
+
+  .topbar-left {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .page-title {
+    font-size: 16.5px;
+    font-weight: 700;
+    color: var(--text-strong);
+    line-height: 1.25;
+  }
+
+  .page-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.4;
+    white-space: normal;
+    word-break: break-word;
+  }
+
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7px 13px;
+    border-radius: 9px;
+    border: 1px solid var(--card-border);
+    background: var(--card);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12.8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+  .btn:hover:not(:disabled) {
+    background: var(--card-hover);
+    border-color: var(--card-border-hover);
+    color: var(--text-strong);
+    transform: translateY(-1px);
+  }
+
+  .btn:active:not(:disabled) { transform: translateY(0); }
+  .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #0ea5e9, #6366f1);
+    border-color: transparent;
+    color: #ffffff;
+    box-shadow: 0 4px 14px rgba(14, 165, 233, 0.28);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: linear-gradient(135deg, #38bdf8, #818cf8);
+    border-color: transparent;
+    color: #ffffff;
+    box-shadow: 0 6px 18px rgba(56, 189, 248, 0.36);
+  }
+
+  .btn-soft {
+    background: var(--accent-soft);
+    border-color: rgba(56, 189, 248, 0.25);
+    color: var(--accent);
+  }
+  .btn-soft:hover:not(:disabled) {
+    background: rgba(56, 189, 248, 0.22);
+    color: var(--text-strong);
+  }
+
+  .btn-warn {
+    background: var(--warn-soft);
+    border-color: rgba(245, 158, 11, 0.30);
+    color: var(--warn);
+  }
+  .btn-warn:hover:not(:disabled) { background: rgba(245, 158, 11, 0.25); }
+
+  .btn-danger {
+    background: var(--danger-soft);
+    border-color: rgba(239, 68, 68, 0.30);
+    color: var(--danger);
+  }
+  .btn-danger:hover:not(:disabled) { background: rgba(239, 68, 68, 0.25); }
+
+  .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+  .btn-xs { padding: 4px 8px; font-size: 11.5px; border-radius: 7px; }
+  .btn-icon { padding: 7px; width: 34px; height: 34px; }
+  .btn-block { width: 100%; }
+
+  /* Content Scroll */
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 24px 26px;
+  }
+
+  .view { display: none; flex-direction: column; gap: 18px; max-width: 1220px; margin: 0 auto; }
+  .view.active { display: flex; }
+
+  /* Alert Banner */
+  .alert-stack { display: flex; flex-direction: column; gap: 8px; }
+  .alert-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 15px;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    font-size: 13px;
+  }
+  .alert-banner.warn {
+    background: var(--warn-soft);
+    border-color: rgba(245, 158, 11, 0.32);
+    color: var(--text-strong);
+  }
+  .alert-banner.danger {
+    background: var(--danger-soft);
+    border-color: rgba(239, 68, 68, 0.34);
+    color: var(--text-strong);
+  }
+  .alert-banner.info {
+    background: var(--accent-soft);
+    border-color: rgba(56, 189, 248, 0.3);
+    color: var(--text-strong);
+  }
+  .alert-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .alert-tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 6px;
+    flex-shrink: 0;
+  }
+  .alert-banner.warn .alert-tag { background: rgba(245,158,11,0.22); color: var(--warn); }
+  .alert-banner.danger .alert-tag { background: rgba(239,68,68,0.22); color: var(--danger); }
+  .alert-banner.info .alert-tag { background: rgba(56,189,248,0.22); color: var(--accent); }
+
+  /* Cards & Grids */
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  @media (max-width: 1060px) {
+    .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+    transition: border-color 0.16s ease, background 0.16s ease;
+  }
+
+  .stat-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    position: relative;
+    overflow: hidden;
+    align-self: start;
+  }
+
+  .stat-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .stat-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.2px;
+  }
+
+  .stat-val {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text-strong);
+    line-height: 1.25;
+  }
+
+  .stat-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.5;
+    white-space: normal;
+    word-break: break-word;
+  }
+
+  .stat-expand-btn {
+    align-self: flex-start;
+    margin-top: auto;
+    padding: 2px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--card-border);
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .stat-expand-btn:hover {
+    color: var(--accent);
+    border-color: var(--card-border-hover);
+    background: var(--accent-soft);
+  }
+
+  .stat-detail {
+    display: none;
+    margin-top: 2px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--card-border);
+    font-size: 11.8px;
+    color: var(--text-muted);
+    line-height: 1.6;
+    word-break: break-word;
+    user-select: text;
+  }
+  .stat-card.expanded .stat-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .stat-kv {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .stat-kv span:first-child { color: var(--text-faint); flex-shrink: 0; }
+  .stat-kv span:last-child { color: var(--text); text-align: right; word-break: break-all; }
+
+  /* Badges */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 9px;
+    border-radius: 99px;
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .badge.ok { background: var(--success-soft); color: var(--success); }
+  .badge.warn { background: var(--warn-soft); color: var(--warn); }
+  .badge.danger { background: var(--danger-soft); color: var(--danger); }
+  .badge.info { background: var(--accent-soft); color: var(--accent); }
+  .badge.purple { background: var(--purple-soft); color: var(--purple); }
+  .badge.neutral { background: rgba(148,163,184,0.14); color: var(--text-muted); }
+
+  /* Progress Bar */
+  .progress-track {
+    width: 100%;
+    height: 7px;
+    border-radius: 99px;
+    background: rgba(148, 163, 184, 0.16);
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 99px;
+    transition: width 0.35s ease;
+    background: linear-gradient(90deg, #22c55e, #38bdf8);
+  }
+  .progress-fill.warn { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+  .progress-fill.danger { background: linear-gradient(90deg, #ef4444, #f97316); }
+
+  /* Section Header */
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    gap: 10px;
+  }
+  .section-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--text-strong);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-desc { font-size: 12px; color: var(--text-muted); }
+
+  /* Health Center Card & Report */
+  .health-card {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .health-ring-box {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-shrink: 0;
+  }
+  .ring-wrap {
+    position: relative;
+    width: 76px;
+    height: 76px;
+    flex-shrink: 0;
+  }
+  .ring-wrap svg { width: 76px; height: 76px; transform: rotate(-90deg); }
+  .ring-track { fill: none; stroke: rgba(148, 163, 184, 0.20); stroke-width: 7; }
+  .ring-prog {
+    fill: none;
+    stroke: var(--success);
+    stroke-width: 7;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.55s ease, stroke 0.3s ease;
+  }
+  .ring-prog.warn { stroke: var(--warn); }
+  .ring-prog.danger { stroke: var(--danger); }
+  .ring-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .ring-score { font-size: 20px; font-weight: 800; color: var(--text-strong); line-height: 1; font-family: var(--mono); }
+  .ring-unit { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+
+  .health-mid {
+    flex: 1;
+    min-width: 280px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .health-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .health-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 99px;
+    font-size: 11.8px;
+    font-weight: 600;
+    border: 1px solid var(--card-border);
+    background: rgba(148, 163, 184, 0.06);
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .health-chip:hover { border-color: var(--card-border-hover); background: var(--accent-soft); }
+  .health-chip.warn { border-color: rgba(245, 158, 11, 0.35); background: var(--warn-soft); color: var(--warn); }
+  .health-chip.bad { border-color: rgba(239, 68, 68, 0.40); background: var(--danger-soft); color: var(--danger); }
+  .health-chip .dot { width: 7px; height: 7px; }
+
+  .health-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-top: 10px;
+    border-top: 1px solid var(--card-border);
+    width: 100%;
+  }
+  .remind-select-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text-muted);
+    flex-wrap: wrap;
+  }
+  .select-sm {
+    background: var(--bg-elevated);
+    color: var(--text-strong);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 4px 9px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    outline: none;
+  }
+  .select-sm:focus { border-color: var(--accent); }
+
+  .report-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-top: 12px;
+  }
+  .report-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 13px;
+    border-radius: 11px;
+    border: 1px solid var(--card-border);
+    background: rgba(148, 163, 184, 0.05);
+  }
+  .report-row.warn { border-color: rgba(245, 158, 11, 0.32); background: var(--warn-soft); }
+  .report-row.bad { border-color: rgba(239, 68, 68, 0.35); background: var(--danger-soft); }
+  .report-row-main { min-width: 0; flex: 1; }
+  .report-row-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .report-row-name { font-size: 13.2px; font-weight: 700; color: var(--text-strong); }
+  .report-row-detail { font-size: 12px; color: var(--text-muted); margin-top: 3px; line-height: 1.5; }
+
+  /* Switch Rows */
+  .switch-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .switch-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 11px;
+    background: rgba(148, 163, 184, 0.05);
+    border: 1px solid var(--card-border);
+  }
+  .switch-info { min-width: 0; }
+  .switch-title { font-size: 13.2px; font-weight: 600; color: var(--text-strong); }
+  .switch-sub { font-size: 11.8px; color: var(--text-muted); margin-top: 2px; }
+
+  .toggle {
+    position: relative;
+    width: 42px;
+    height: 24px;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .toggle input { opacity: 0; width: 0; height: 0; }
+  .toggle-slider {
+    position: absolute;
+    inset: 0;
+    border-radius: 99px;
+    background: rgba(148, 163, 184, 0.32);
+    transition: all 0.2s ease;
+  }
+  .toggle-slider::before {
+    content: "";
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    left: 3px;
+    top: 3px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.28);
+    transition: transform 0.2s ease;
+  }
+  .toggle input:checked + .toggle-slider {
+    background: linear-gradient(135deg, #0ea5e9, #6366f1);
+  }
+  .toggle input:checked + .toggle-slider::before {
+    transform: translateX(18px);
+  }
+  .toggle input:disabled + .toggle-slider { opacity: 0.45; cursor: not-allowed; }
+
+  /* Plugins Table */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .toolbar-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  .search-input {
+    background: var(--bg-elevated);
+    border: 1px solid var(--card-border);
+    border-radius: 9px;
+    padding: 7px 12px;
+    color: var(--text-strong);
+    font-family: inherit;
+    font-size: 13px;
+    width: 220px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .search-input:focus { border-color: var(--accent); }
+
+  .filter-pills { display: flex; gap: 5px; }
+  .pill-btn {
+    padding: 5px 11px;
+    border-radius: 99px;
+    border: 1px solid var(--card-border);
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.14s;
+  }
+  .pill-btn:hover { color: var(--text-strong); border-color: var(--card-border-hover); }
+  .pill-btn.active {
+    background: var(--accent-soft);
+    border-color: rgba(56, 189, 248, 0.35);
+    color: var(--accent);
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: 12px;
+    border: 1px solid var(--card-border);
+    background: var(--card);
+  }
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    text-align: left;
+    font-size: 11.8px;
+    font-weight: 700;
+    color: var(--text-muted);
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--card-border);
+    background: rgba(148, 163, 184, 0.05);
+    white-space: nowrap;
+  }
+  td {
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--card-border);
+    font-size: 13px;
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: rgba(56, 189, 248, 0.04); }
+
+  .mono { font-family: var(--mono); font-size: 12.2px; }
+  .ver-arrow { color: var(--warn); font-weight: 700; }
+
+  /* Action Cards (Rescue & Maintenance) */
+  .action-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 16px 18px;
+    min-width: 0;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    transition: border-color 0.18s ease, transform 0.18s ease;
+  }
+  .action-card:hover {
+    border-color: var(--card-border-hover);
+    transform: translateY(-2px);
+  }
+  .action-top { display: flex; align-items: flex-start; gap: 12px; }
+  .action-ico {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .action-ico.warn { background: var(--warn-soft); color: var(--warn); }
+  .action-ico.danger { background: var(--danger-soft); color: var(--danger); }
+  .action-ico.ok { background: var(--success-soft); color: var(--success); }
+  .action-ico.purple { background: var(--purple-soft); color: var(--purple); }
+  .action-ico svg { width: 20px; height: 20px; }
+
+  .action-title { font-size: 14px; font-weight: 700; color: var(--text-strong); }
+  .action-symptom {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 4px;
+    line-height: 1.5;
+  }
+  .action-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px solid var(--card-border);
+  }
+  .action-foot > .btn,
+  .action-foot > div:last-child { margin-left: auto; }
+  .action-meta { font-size: 11.5px; color: var(--text-muted); display: flex; gap: 6px; flex-wrap: wrap; min-width: 0; }
+
+  /* Tools & Logs */
+  .icon-preview-box {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .icon-big {
+    width: 68px;
+    height: 68px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, rgba(56,189,248,0.18), rgba(99,102,241,0.22));
+    border: 1px solid rgba(56,189,248,0.32);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .icon-big img { width: 54px; height: 54px; object-fit: contain; }
+
+  .log-viewer {
+    background: var(--terminal-bg);
+    border: 1px solid var(--terminal-border);
+    border-radius: 11px;
+    padding: 12px 14px;
+    height: 270px;
+    overflow-y: auto;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--terminal-text);
+    user-select: text;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+
+  /* Bottom Collapsible Console Drawer */
+  .drawer {
+    position: relative;
+    flex-shrink: 0;
+    background: var(--terminal-bg);
+    border-top: 1px solid var(--terminal-border);
+    display: flex;
+    flex-direction: column;
+    transition: height 0.2s ease, background 0.2s ease;
+  }
+  .drawer-progress {
+    position: absolute;
+    top: -1px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    pointer-events: none;
+  }
+  .drawer.running .drawer-progress { opacity: 1; }
+  .drawer-progress::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 38%;
+    background: linear-gradient(90deg, transparent, #38bdf8, #a78bfa, #f472b6, transparent);
+    animation: drawerShimmer 1.35s ease-in-out infinite;
+  }
+  @keyframes drawerShimmer {
+    0% { transform: translateX(-110%); }
+    100% { transform: translateX(310%); }
+  }
+  .row-actions {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 5px;
+  }
+  .icon-act-btn {
+    padding: 3px 6px;
+    font-size: 11.5px;
+    line-height: 1.2;
+    min-width: 26px;
+  }
+  .checklist-wrap {
+    max-height: 310px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 10px;
+    padding-right: 4px;
+  }
+  .check-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 11px;
+    border-radius: 9px;
+    background: var(--surface-soft);
+    border: 1px solid var(--card-border);
+    cursor: pointer;
+    font-size: 12.6px;
+    transition: border-color 0.14s ease, background 0.14s ease;
+  }
+  .check-row:hover { border-color: var(--card-border-hover); background: var(--card-hover); }
+  .check-row input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; }
+  .drawer-bar {
+    height: 38px;
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--drawer-bar-bg);
+    border-bottom: 1px solid var(--terminal-border);
+    cursor: pointer;
+    color: var(--drawer-bar-text);
+    font-size: 12.2px;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+  .drawer-left { display: flex; align-items: center; gap: 9px; }
+  .drawer-right { display: flex; align-items: center; gap: 6px; }
+  .drawer-btn {
+    background: var(--drawer-btn-bg);
+    border: 1px solid var(--drawer-btn-border);
+    color: var(--drawer-btn-text);
+    border-radius: 6px;
+    padding: 3px 9px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.14s ease;
+  }
+  .drawer-btn:hover { background: var(--drawer-btn-hover-bg); color: var(--drawer-btn-hover-text); }
+
+  .drawer-body {
+    height: 0;
+    overflow-y: auto;
+    padding: 0 18px;
+    font-family: var(--mono);
+    font-size: 12.2px;
+    line-height: 1.62;
+    color: var(--terminal-text);
+    user-select: text;
+    transition: height 0.2s ease, padding 0.2s ease, background 0.2s ease;
+  }
+  .drawer.open .drawer-body { height: 210px; padding: 10px 18px 14px; }
+  .drawer.tall .drawer-body { height: 390px; padding: 10px 18px 14px; }
+
+  .log-line { white-space: pre-wrap; word-break: break-word; }
+  .log-line.ok { color: var(--log-ok); }
+  .log-line.warn { color: var(--log-warn); }
+  .log-line.err { color: var(--log-err); }
+  .log-line.step { color: var(--log-step); font-weight: 600; }
+  .log-line.sep { color: var(--log-sep); }
+  .log-line.meta { color: var(--log-meta); font-weight: 600; }
+
+  /* Spinner */
+  .spinner {
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(56, 189, 248, 0.28);
+    border-top-color: #38bdf8;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: inline-block;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.68);
+    backdrop-filter: blur(5px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 999;
+    padding: 20px;
+  }
+  .modal-backdrop.show { display: flex; }
+  .modal {
+    width: 100%;
+    max-width: 480px;
+    max-height: calc(100vh - 40px);
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-elevated);
+    border: 1px solid var(--card-border-hover);
+    border-radius: 16px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    overflow: hidden;
+    animation: popIn 0.16s ease;
+  }
+  @media (max-width: 960px) {
+    .switch-list { grid-template-columns: 1fr; }
+    .topbar-actions { flex-wrap: wrap; }
+    .health-mid { min-width: 0; }
+    .search-input { width: 100%; max-width: 240px; }
+  }
+  td strong { word-break: break-word; }
+  .modal.wide { max-width: 740px; }
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.95) translateY(8px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .modal-head {
+    padding: 15px 20px;
+    border-bottom: 1px solid var(--card-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .modal-title { font-size: 15px; font-weight: 700; color: var(--text-strong); }
+  .modal-body {
+    padding: 16px 20px;
+    color: var(--text);
+    font-size: 13.3px;
+    line-height: 1.65;
+    max-height: 62vh;
+    overflow-y: auto;
+    user-select: text;
+  }
+  .modal-pre {
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-family: var(--mono);
+    font-size: 12.2px;
+    background: var(--terminal-bg);
+    color: var(--terminal-text);
+    padding: 14px;
+    border-radius: 10px;
+    border: 1px solid var(--terminal-border);
+  }
+  .modal-input {
+    width: 100%;
+    margin-top: 10px;
+    padding: 9px 12px;
+    border-radius: 9px;
+    border: 1px solid var(--card-border-hover);
+    background: var(--bg);
+    color: var(--text-strong);
+    font-family: inherit;
+    font-size: 13.5px;
+    outline: none;
+  }
+  .modal-foot {
+    padding: 12px 20px;
+    border-top: 1px solid var(--card-border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    background: rgba(148,163,184,0.03);
+  }
+
+  /* Toast */
+  .toast-wrap {
+    position: fixed;
+    top: 18px;
+    right: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 1200;
+    pointer-events: none;
+  }
+  .toast {
+    background: var(--bg-elevated);
+    border: 1px solid var(--card-border-hover);
+    color: var(--text-strong);
+    padding: 10px 15px;
+    border-radius: 11px;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.4);
+    font-size: 12.8px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    animation: popIn 0.16s ease;
+  }
+  .toast.ok { border-color: rgba(34,197,94,0.5); }
+  .toast.warn { border-color: rgba(245,158,11,0.5); }
+  .toast.err { border-color: rgba(239,68,68,0.5); }
+  .toast.ach {
+    border-color: rgba(251, 191, 36, 0.72);
+    background: linear-gradient(135deg, var(--bg-elevated), rgba(251, 191, 36, 0.14));
+  }
+
+  /* Steam-style Achievement Unlock Card */
+  .ach-popup-wrap {
+    position: fixed;
+    right: 20px;
+    bottom: 52px;
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 10px;
+    z-index: 1350;
+    pointer-events: none;
+  }
+  .ach-popup {
+    position: relative;
+    width: 320px;
+    pointer-events: auto;
+    cursor: pointer;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px 14px;
+    border-radius: 14px;
+    background: var(--bg-elevated);
+    border: 1px solid rgba(251, 191, 36, 0.65);
+    box-shadow: 0 14px 36px rgba(2, 6, 23, 0.55), 0 0 22px rgba(251, 191, 36, 0.18);
+    transform: translateX(360px);
+    opacity: 0;
+    transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+  }
+  [data-theme="light"] .ach-popup {
+    box-shadow: 0 14px 32px rgba(15, 23, 42, 0.16), 0 0 18px rgba(251, 191, 36, 0.22);
+  }
+  .ach-popup.show { transform: translateX(0); opacity: 1; }
+  .ach-popup.hide { transform: translateX(360px); opacity: 0; }
+  .ach-popup::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, transparent 20%, rgba(251, 191, 36, 0.16) 48%, rgba(244, 114, 182, 0.12) 55%, transparent 78%);
+    transform: translateX(-120%);
+    animation: achSweep 1.15s ease 0.18s forwards;
+    pointer-events: none;
+  }
+  @keyframes achSweep {
+    to { transform: translateX(140%); }
+  }
+  .ach-popup-medal {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    background: linear-gradient(135deg, rgba(251, 191, 36, 0.26), rgba(244, 114, 182, 0.24));
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    box-shadow: 0 0 14px rgba(251, 191, 36, 0.22);
+  }
+  .ach-popup-body { flex: 1; min-width: 0; }
+  .ach-popup-tag {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #fbbf24;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  [data-theme="light"] .ach-popup-tag { color: #d97706; }
+  .ach-popup-title {
+    font-size: 13.8px;
+    font-weight: 800;
+    color: var(--text-strong);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ach-popup-desc {
+    font-size: 11.4px;
+    color: var(--text-muted);
+    margin-top: 2px;
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .ach-popup-bar {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 2.5px;
+    width: 100%;
+    background: linear-gradient(90deg, #fbbf24, #f472b6, #38bdf8);
+    transform-origin: left center;
+    animation: achBarDrain 4.2s linear forwards;
+  }
+  .ach-popup:hover .ach-popup-bar { animation-play-state: paused; }
+  @keyframes achBarDrain {
+    from { transform: scaleX(1); }
+    to { transform: scaleX(0); }
+  }
+
+  /* Fun Center, Achievements & Pat Controls */
+  .fun-trophy-btn { position: relative; }
+  .checkin-dot {
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #fbbf24;
+    box-shadow: 0 0 8px rgba(251, 191, 36, 0.9);
+  }
+  .jiminai-pat-tools {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--card-border);
+  }
+  .jiminai-pat-tools-label {
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+  .affection-panel {
+    margin-top: 10px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: var(--surface-soft);
+    border: 1px solid var(--card-border);
+  }
+  .affection-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 11.8px;
+  }
+  .affection-bar-track {
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.18);
+    overflow: hidden;
+    margin-top: 6px;
+  }
+  .affection-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #f472b6, #a78bfa, #38bdf8, #fbbf24);
+    transition: width 0.25s ease;
+  }
+  .affection-switcher {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--card-border);
+  }
+  .affection-switcher .pill-btn {
+    padding: 3px 8px;
+    font-size: 11px;
+  }
+  .affection-lock-hint {
+    margin-top: 6px;
+    font-size: 11px;
+    color: var(--text-faint);
+  }
+  .fun-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding: 14px 16px;
+    border-radius: 13px;
+    background: linear-gradient(135deg, rgba(244, 114, 182, 0.10), rgba(56, 189, 248, 0.10), rgba(251, 191, 36, 0.10));
+    border: 1px solid var(--card-border-hover);
+  }
+  .fun-fortune {
+    margin-top: 10px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: var(--surface-soft);
+    border-left: 3px solid #fbbf24;
+    font-size: 12.4px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .fun-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .fun-stat-pill {
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: var(--surface-soft);
+    border: 1px solid var(--card-border);
+    text-align: center;
+  }
+  .fun-stat-val { font-size: 15px; font-weight: 800; font-family: var(--mono); color: var(--text-strong); }
+  .fun-stat-lbl { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .ach-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    margin-top: 10px;
+  }
+  .ach-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 11px;
+    background: var(--surface-soft);
+    border: 1px solid var(--card-border);
+    opacity: 0.62;
+    transition: border-color 0.15s ease, opacity 0.15s ease;
+  }
+  .ach-card.unlocked {
+    opacity: 1;
+    border-color: rgba(251, 191, 36, 0.42);
+    background: linear-gradient(135deg, var(--surface-soft), rgba(251, 191, 36, 0.08));
+  }
+  .ach-ico {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    flex-shrink: 0;
+    background: rgba(148, 163, 184, 0.12);
+  }
+  .ach-card.unlocked .ach-ico {
+    background: linear-gradient(135deg, rgba(251, 191, 36, 0.22), rgba(244, 114, 182, 0.22));
+  }
+  .ach-name { font-size: 12.8px; font-weight: 700; color: var(--text-strong); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .ach-desc { font-size: 11.5px; color: var(--text-muted); margin-top: 3px; line-height: 1.45; }
+  .ach-time { font-size: 10.5px; color: var(--text-faint); font-family: var(--mono); margin-top: 4px; }
+  .fest-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    margin-top: 10px;
+  }
+  .fest-card {
+    padding: 10px 12px;
+    border-radius: 11px;
+    background: var(--surface-soft);
+    border: 1px solid var(--card-border);
+    opacity: 0.68;
+  }
+  .fest-card.collected { opacity: 1; border-color: rgba(167, 139, 250, 0.42); }
+  .fest-card.today {
+    opacity: 1;
+    border-color: rgba(244, 114, 182, 0.72);
+    background: linear-gradient(135deg, rgba(244, 114, 182, 0.12), rgba(251, 191, 36, 0.10));
+  }
+  .fest-quote {
+    margin-top: 6px;
+    font-size: 11.6px;
+    color: var(--text);
+    line-height: 1.5;
+    padding-left: 8px;
+    border-left: 2px solid #f472b6;
+  }
+  @media (max-width: 720px) {
+    .fun-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ach-grid, .fest-grid { grid-template-columns: 1fr; }
+  }
+
+  .empty-tip {
+    text-align: center;
+    padding: 30px 16px;
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo"><img id="brandIcon" alt="DSH" /></div>
+      <div>
+        <div class="brand-title">DSH 工具箱</div>
+        <div class="brand-meta">
+          <span class="ver-pill" id="toolVer">v--</span>
+          <span style="font-size:11px;color:var(--text-faint)">纯本地运行</span>
+        </div>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-item active" data-view="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>总览仪表盘</span>
+      </button>
+      <button class="nav-item" data-view="plugins">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        <span>插件管理</span>
+        <span class="nav-badge" id="navPluginBadge" style="display:none">0</span>
+      </button>
+      <button class="nav-item" data-view="rescue">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+        <span>急救与修复</span>
+        <span class="nav-badge danger" id="navRescueBadge" style="display:none">!</span>
+      </button>
+      <button class="nav-item" data-view="tools">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+        <span>工具与日志</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="dsh-pill-card">
+        <div class="dsh-pill-top">
+          <div class="status-dot-wrap">
+            <span class="dot" id="sideDshDot"></span>
+            <span id="sideDshText">检测中...</span>
+          </div>
+          <span class="mono" style="color:var(--text-muted);font-size:11.5px" id="sideDshVer">—</span>
+        </div>
+        <button class="btn btn-soft btn-sm btn-block" id="btnStartDsh" onclick="startDshApp()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          <span>启动 DSH</span>
+        </button>
+      </div>
+      <div class="sidebar-mini-row">
+        <span id="sideLastCheck">最近检查：—</span>
+        <div style="display:flex;gap:4px;align-items:center">
+          <button class="btn btn-xs fun-trophy-btn" id="btnFunCenter" onclick="openFunCenterModal()" title="成就馆 · 每日签到与全年节日彩蛋">🏆<span class="checkin-dot" id="checkinDot" style="display:none"></span></button>
+          <button class="btn btn-xs" id="btnLang" onclick="toggleLang()" title="Switch Language / 切换中英文" style="font-weight:700;min-width:28px">EN</button>
+          <button class="btn btn-xs" id="btnTheme" onclick="toggleTheme()" title="切换深浅色主题">🌙</button>
+        </div>
+      </div>
+      <div class="jiminai-sign" onclick="openJiminaiEgg()" title="点头像直接摸摸头，点文字打开基米奈的小纸条">
+        <img id="sideJiminaiAva" class="jiminai-mini-ava" alt="基米奈" title="点我直接摸摸头~" />
+        <span class="hetero-eyes"><span class="eye-dot pink"></span><span class="eye-dot gold"></span></span>
+        <span>UI crafted by 基米奈</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Area -->
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="page-title" id="topTitle">总览仪表盘</div>
+        <div class="page-sub" id="topSub">插件更新 · 破甲维护 · 故障急救 · 本地语音</div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn" id="btnRefresh" onclick="refreshAll(true)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          <span>刷新状态</span>
+        </button>
+        <button class="btn btn-soft" data-task-btn onclick="runTask('full_health_check', '一键全面深度体检')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          <span>一键体检</span>
+        </button>
+        <button class="btn" data-task-btn onclick="runTask('check_everything', '全量检查（DSH 本体 + 全部插件）')" title="同时检查 DSH 客户端官方新版与全部插件">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span>检查全部</span>
+        </button>
+        <button class="btn btn-primary" data-task-btn onclick="runTask('update_everything', '一站式全量更新（DSH 本体 + 全部插件）')" title="只关一次 DSH：同时更新客户端本体与全部插件，自动重打破甲、体检并重启">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>一键全量更新</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="content">
+      <!-- View 1: Dashboard -->
+      <section class="view active" id="view-dashboard">
+        <div class="alert-stack" id="alertStack"></div>
+
+        <div class="grid-4">
+          <div class="card stat-card" id="statCardDsh">
+            <div class="stat-head">
+              <span class="stat-label">DSH 宿主环境</span>
+              <span class="badge neutral" id="cardDshBadge">检测中</span>
+            </div>
+            <div class="stat-val mono" id="cardDshVer">—</div>
+            <div class="stat-sub" id="cardDshDir">读取中...</div>
+            <div class="stat-detail" id="detailDsh"></div>
+            <button class="stat-expand-btn" onclick="toggleStatCard('statCardDsh', this)">展开详情 ▾</button>
+          </div>
+
+          <div class="card stat-card" id="statCardPlugin">
+            <div class="stat-head">
+              <span class="stat-label">插件状态</span>
+              <span class="badge info" id="cardPluginBadge">0 个</span>
+            </div>
+            <div class="stat-val" id="cardPluginVal">—</div>
+            <div class="stat-sub" id="cardPluginSub">最近检查：—</div>
+            <div class="stat-detail" id="detailPlugin"></div>
+            <button class="stat-expand-btn" onclick="toggleStatCard('statCardPlugin', this)">展开详情 ▾</button>
+          </div>
+
+          <div class="card stat-card" id="statCardCookie">
+            <div class="stat-head">
+              <span class="stat-label">启动认证 Cookie</span>
+              <span class="badge ok" id="cardCookieBadge">正常</span>
+            </div>
+            <div class="stat-val mono" id="cardCookieVal">0 / 60</div>
+            <div class="progress-track"><div class="progress-fill" id="cardCookieBar" style="width:0%"></div></div>
+            <div class="stat-sub" id="cardCookieSub">攒到 70+ 条会导致起不来</div>
+            <div class="stat-detail" id="detailCookie"></div>
+            <button class="stat-expand-btn" onclick="toggleStatCard('statCardCookie', this)">展开详情 ▾</button>
+          </div>
+
+          <div class="card stat-card" id="statCardPurge">
+            <div class="stat-head">
+              <span class="stat-label">破甲与兼容</span>
+              <span class="badge neutral" id="cardPurgeBadge">—</span>
+            </div>
+            <div class="stat-val" id="cardPurgeVal" style="font-size:17px">—</div>
+            <div class="stat-sub" id="cardCompatSub">版本兼容：—</div>
+            <div class="stat-detail" id="detailPurge"></div>
+            <button class="stat-expand-btn" onclick="toggleStatCard('statCardPurge', this)">展开详情 ▾</button>
+          </div>
+        </div>
+
+        <!-- Smart Health Audit & Scheduled Reminder Card -->
+        <div class="card">
+          <div class="health-card">
+            <div class="health-ring-box">
+              <div class="ring-wrap">
+                <svg viewBox="0 0 80 80">
+                  <circle class="ring-track" cx="40" cy="40" r="33"></circle>
+                  <circle class="ring-prog" id="healthRingProg" cx="40" cy="40" r="33" stroke-dasharray="207.35" stroke-dashoffset="0"></circle>
+                </svg>
+                <div class="ring-center">
+                  <span class="ring-score" id="healthScoreNum">--</span>
+                  <span class="ring-unit">健康分</span>
+                </div>
+              </div>
+              <div>
+                <div class="section-title" id="healthGradeTitle">自动审查中...</div>
+                <div class="section-desc" id="healthMetaSub">打开工具箱时自动静默审查核心项目</div>
+                <div class="section-desc" id="healthLastFull" style="margin-top:2px">上次全面体检：—</div>
+              </div>
+            </div>
+
+            <div class="health-mid">
+              <div id="healthChipsTitle" style="font-size:12px;font-weight:600;color:var(--text-muted)">健康审查速览（点击任意项查看完整报告）</div>
+              <div class="health-chips" id="healthChips"></div>
+            </div>
+
+            <div class="health-controls">
+              <div class="remind-select-wrap">
+                <span>定期体检提醒：</span>
+                <select class="select-sm" id="healthRemindSelect" onchange="onChangeRemindDays(this.value)">
+                  <option value="3">每 3 天</option>
+                  <option value="7">每 7 天（推荐）</option>
+                  <option value="14">每 14 天</option>
+                  <option value="30">每 30 天</option>
+                  <option value="0">关闭提醒</option>
+                </select>
+                <span id="healthNextDueText" style="color:var(--text-faint)">—</span>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="btn btn-sm" onclick="openHealthReportModal()">查看体检报告</button>
+                <button class="btn btn-primary btn-sm" data-task-btn onclick="runTask('full_health_check', '一键全面深度体检')">🩺 立即一键体检</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Toggles -->
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <div class="section-title">快捷开关与自动化策略</div>
+              <div class="section-desc">实时生效并写入 config.json，告别繁琐子菜单</div>
+            </div>
+            <span class="badge neutral" id="autostartStatusBadge">开机自启：检测中</span>
+          </div>
+          <div class="switch-list">
+            <div class="switch-item">
+              <div class="switch-info">
+                <div class="switch-title">开机自动更新插件</div>
+                <div class="switch-sub">登录时后台静默检查一次，无常驻进程</div>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" id="swAutoUpdate" onchange="onToggleAutoUpdate(this.checked)" />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+
+            <div class="switch-item">
+              <div class="switch-info">
+                <div class="switch-title">本地语音识别（Whisper ASR）</div>
+                <div class="switch-sub" id="swAsrDesc">给视频台词转写用的本地服务</div>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" id="swAsr" onchange="onToggleAsr(this.checked)" />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+
+            <div class="switch-item">
+              <div class="switch-info">
+                <div class="switch-title">更新后自动体检补丁</div>
+                <div class="switch-sub">插件更新覆盖源码后自动重打本地补丁</div>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" id="swPostHealth" onchange="onTogglePostUpdate()" />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+
+            <div class="switch-item">
+              <div class="switch-info">
+                <div class="switch-title">更新完成后自动打开 DSH</div>
+                <div class="switch-sub">更新前支持自动关闭并在完成后拉起 DSH</div>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" id="swAutoStart" onchange="onTogglePostUpdate()" />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Compact Plugin Overview -->
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <div class="section-title">已发现插件速览</div>
+              <div class="section-desc" id="dashPluginHint">自动发现 desktop profile 中的全部插件</div>
+            </div>
+            <button class="btn btn-sm" onclick="switchView('plugins')">查看全部插件 →</button>
+          </div>
+          <div class="table-wrap" style="border:none">
+            <table>
+              <thead>
+                <tr>
+                  <th>插件名</th>
+                  <th>已装版本</th>
+                  <th>最新可用</th>
+                  <th>来源</th>
+                  <th>状态</th>
+                  <th style="text-align:right">操作</th>
+                </tr>
+              </thead>
+              <tbody id="dashPluginBody">
+                <tr><td colspan="6" class="empty-tip">正在读取插件状态...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- View 2: Plugins -->
+      <section class="view" id="view-plugins">
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <input class="search-input" id="pluginSearch" placeholder="搜索插件名称... (Ctrl+K)" oninput="renderPluginsTable()" />
+            <div class="filter-pills" id="pluginFilters">
+              <button class="pill-btn active" data-filter="all" onclick="setPluginFilter('all')">全部</button>
+              <button class="pill-btn" data-filter="outdated" onclick="setPluginFilter('outdated')">可更新</button>
+              <button class="pill-btn" data-filter="npm" onclick="setPluginFilter('npm')">npm</button>
+              <button class="pill-btn" data-filter="link" onclick="setPluginFilter('link')">本地链接</button>
+              <button class="pill-btn" data-filter="github" onclick="setPluginFilter('github')">GitHub</button>
+            </div>
+          </div>
+          <div class="toolbar-left">
+            <button class="btn btn-sm" id="btnIgnoreMgr" onclick="openIgnoreManagerModal()" title="配置跳过检查与更新的插件">🙈 忽略列表</button>
+            <button class="btn btn-sm" data-task-btn onclick="runTask('repair_profile', '修复 Profile 布局')">修复 Profile</button>
+            <button class="btn btn-sm" data-task-btn onclick="runTask('compat_fix', '检查并豁免不兼容插件')">版本兼容豁免</button>
+            <button class="btn btn-primary btn-sm" data-task-btn onclick="runTask('update_all', '检查并更新全部插件')">更新全部</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>插件名</th>
+                <th>已装版本</th>
+                <th>最新版本</th>
+                <th>来源</th>
+                <th>状态</th>
+                <th style="text-align:right">操作</th>
+              </tr>
+            </thead>
+            <tbody id="fullPluginBody">
+              <tr><td colspan="6" class="empty-tip">正在加载...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- View 3: Rescue & Maintenance -->
+      <section class="view" id="view-rescue">
+        <div>
+          <div class="section-head">
+            <div>
+              <div class="section-title">高频急救中心</div>
+              <div class="section-desc">按故障症状找卡片，不用背菜单编号</div>
+            </div>
+          </div>
+          <div class="grid-3">
+            <!-- Cookie Clean -->
+            <div class="action-card">
+              <div class="action-top">
+                <div class="action-ico warn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5"/><circle cx="8.5" cy="14.5" r="1"/><circle cx="15" cy="15.5" r="1"/><circle cx="10.5" cy="10.5" r="1"/></svg>
+                </div>
+                <div>
+                  <div class="action-title">修复 DSH 起不来（清认证 Cookie）</div>
+                  <div class="action-symptom">症状：双击闪退或报 Web authentication failed（431 请求头超限）。只删一次性本地凭证，不影响登录。</div>
+                </div>
+              </div>
+              <div class="action-foot">
+                <div class="action-meta"><span class="badge ok" id="rescueCookieBadge">—</span></div>
+                <button class="btn btn-warn btn-sm" data-task-btn onclick="runTask('cookie_clean', '清理启动认证 Cookie')">一键清理</button>
+              </div>
+            </div>
+
+            <!-- Fix / Upgrade DSH Client -->
+            <div class="action-card">
+              <div class="action-top">
+                <div class="action-ico danger">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                </div>
+                <div>
+                  <div class="action-title">DSH 客户端检测与一站式升级</div>
+                  <div class="action-symptom" id="rescuePendingDesc">连网查官方新版 → SHA512 校验下载 → 防占用安装 → 自动重打破甲与修插话 → 自动重启 DSH，全程一键免手动。</div>
+                </div>
+              </div>
+              <div class="action-foot">
+                <div class="action-meta"><span class="badge neutral" id="rescuePendingBadge">检测中</span></div>
+                <div style="display:flex;gap:6px">
+                  <button class="btn btn-sm" data-task-btn onclick="runTask('check_dsh_update', '检查 DSH 客户端更新')">查新版</button>
+                  <button class="btn btn-danger btn-sm" data-task-btn onclick="runTask('upgrade_dsh_client', '下载并安全升级 DSH 客户端')">下载 / 升级</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Purge Reinstall -->
+            <div class="action-card">
+              <div class="action-top">
+                <div class="action-ico purple">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                </div>
+                <div>
+                  <div class="action-title">破甲状态体检 & 一键重装</div>
+                  <div class="action-symptom">症状：升级宿主后破甲失效、点了应用没生效或插话插不进去。正规 apply + 原子交换 + 修插话，失败自动回退。</div>
+                </div>
+              </div>
+              <div class="action-foot">
+                <div class="action-meta"><span class="badge neutral" id="rescuePurgeBadge">—</span></div>
+                <div style="display:flex;gap:6px">
+                  <button class="btn btn-sm" data-task-btn onclick="runTask('purge_health', '破甲状态体检（只读）')">体检</button>
+                  <button class="btn btn-primary btn-sm" data-task-btn onclick="runTask('purge_reinstall', '破甲一键重装 / 修复')">一键修复</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-head">
+            <div>
+              <div class="section-title">深度维护与健康体检</div>
+              <div class="section-desc">升级后兼容处理、依赖修复与历史会话体检</div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <!-- Compat Fix -->
+            <div class="action-card">
+              <div class="action-top">
+                <div class="action-ico">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                </div>
+                <div>
+                  <div class="action-title">插件版本兼容与豁免</div>
+                  <div class="action-symptom">症状：DSH 升级后部分插件工具消失、报版本不兼容被宿主跳过。自动清理失效旧豁免并授予新豁免。</div>
+                </div>
+              </div>
+              <div class="action-foot">
+                <div class="action-meta"><span class="badge neutral" id="rescueCompatBadge">—</span></div>
+                <button class="btn btn-soft btn-sm" data-task-btn onclick="runTask('compat_fix', '插件版本兼容检查与豁免')">检查 / 豁免</button>
+              </div>
+            </div>
+
+            <!-- Repair Profile -->
+            <div class="action-card">
+              <div class="action-top">
+                <div class="action-ico">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                </div>
+                <div>
+                  <div class="action-title">修复 Profile 与 Junction 链接</div>
+                  <div class="action-symptom">修复 pnpm hoisted 布局并重建本地 link 插件的目录 junction，解决 cannot resolve profile bundle。</div>
+                </div>
+              </div>
+              <div class="action-foot">
+                <div class="action-meta"><span class="badge neutral">不改插件版本</span></div>
+                <button class="btn btn-sm" data-task-btn onclick="runTask('repair_profile', '修复 Profile 布局与链接')">执行修复</button>
+              </div>
+            </div>
+
+            <!-- Runtime Check -->
+            <div class="action-card">
+              <div class="action-top">
+                <div class="action-ico ok">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/></svg>
+                </div>
+                <div>
+                  <div class="action-title">内置 Runtime 检查与恢复</div>
+                  <div class="action-symptom">症状：dsh plugin update 全部报错找不到 pnpm.mjs。检查内置 pnpm/python 完整性，支持从自定义备份目录一键恢复。</div>
+                </div>
+              </div>
+              <div class="action-foot">
+                <div class="action-meta"><span class="badge neutral" id="rescueRuntimeBadge">—</span></div>
+                <button class="btn btn-sm" data-task-btn onclick="runTask('runtime_check', '内置 Runtime 检查与恢复')">检查 / 恢复</button>
+              </div>
+            </div>
+
+            <!-- Session Health -->
+            <div class="action-card">
+              <div class="action-top">
+                <div class="action-ico warn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                </div>
+                <div>
+                  <div class="action-title">会话坏消息体检</div>
+                  <div class="action-symptom">扫描所有会话中缺 id 导致“历史加载失败 / lacks an identified message”的损坏记录，修复前自动备份。</div>
+                </div>
+              </div>
+              <div class="action-foot">
+                <div class="action-meta"><span class="badge neutral">先备份再修复</span></div>
+                <button class="btn btn-sm" data-task-btn onclick="runTask('session_health', '会话坏消息体检')">扫描会话</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- View 4: Tools & Logs -->
+      <section class="view" id="view-tools">
+        <div class="grid-2">
+          <!-- Preferences & Quick Tips -->
+          <div class="card">
+            <div class="section-head">
+              <div>
+                <div class="section-title">常用快捷键与开源说明</div>
+                <div class="section-desc">零常驻后台，所有偏好均保存在程序同级 config.json</div>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;font-size:12.6px;color:var(--text-muted);line-height:1.65">
+              <div>• <span class="mono">Ctrl + K</span>：随时跳转「插件管理」并聚焦搜索框</div>
+              <div>• <span class="mono">F5</span>：立即刷新仪表盘与本地健康状态</div>
+              <div>• <span class="mono">Esc</span>：快速关闭任意弹出窗口</div>
+              <div>• 命令行模式：运行 <span class="mono">--cli</span> 可回退终端交互菜单；<span class="mono">--status</span> 查看状态摘要</div>
+            </div>
+          </div>
+
+          <!-- Quick Directories -->
+          <div class="card">
+            <div class="section-head">
+              <div>
+                <div class="section-title">常用目录与配置文件</div>
+                <div class="section-desc">一键直达核心路径，排查或备份更省心</div>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px">
+              <button class="btn" onclick="openPath('portable')">📁 程序文件夹</button>
+              <button class="btn" onclick="openPath('startup')">🚀 开机自启目录</button>
+              <button class="btn" onclick="openPath('dsh_dir')">📦 DSH 安装目录</button>
+              <button class="btn" onclick="openPath('config')">⚙️ 编辑 config.json</button>
+              <button class="btn btn-soft" style="grid-column:span 2" onclick="previewUpdatePrompt()">🔔 预览开机更新确认小窗（安全测试）</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Log Viewer -->
+        <div class="card">
+          <div class="section-head">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <div class="section-title">运行日志查看器</div>
+              <div class="filter-pills" id="logTabs">
+                <button class="pill-btn active" data-log="auto" onclick="switchLogTab('auto')">自动更新日志</button>
+                <button class="pill-btn" data-log="manual" onclick="switchLogTab('manual')">手动更新日志</button>
+                <button class="pill-btn" data-log="startup" onclick="switchLogTab('startup')">开机启动日志</button>
+              </div>
+            </div>
+            <button class="btn btn-sm" onclick="loadLogs(true)">刷新日志</button>
+          </div>
+          <div class="log-viewer" id="logViewerBox">点击“刷新日志”加载内容...</div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Bottom Collapsible Live Console Drawer -->
+    <div class="drawer" id="consoleDrawer">
+      <div class="drawer-progress"></div>
+      <div class="drawer-bar" onclick="toggleDrawer()">
+        <div class="drawer-left">
+          <span id="drawerSpinner" class="spinner" style="display:none"></span>
+          <span id="drawerDot" class="dot ok"></span>
+          <strong id="drawerTitle">实时任务控制台 · 空闲</strong>
+          <span id="drawerCount" style="color:var(--drawer-count);font-family:var(--mono);font-size:11px">0 行</span>
+        </div>
+        <div class="drawer-right" onclick="event.stopPropagation()">
+          <button class="drawer-btn" onclick="copyConsole()">复制</button>
+          <button class="drawer-btn" onclick="clearConsole()">清空</button>
+          <button class="drawer-btn" id="btnDrawerHeight" onclick="cycleDrawer()">展开 ▲</button>
+        </div>
+      </div>
+      <div class="drawer-body" id="consoleBody"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Backdrop -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal" id="modalBox">
+    <div class="modal-head">
+      <div class="modal-title" id="modalTitle">确认操作</div>
+      <button class="btn btn-xs" id="modalCloseBtn" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot" id="modalFoot"></div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-wrap" id="toastWrap"></div>
+<!-- Steam-style Achievement Popup Container -->
+<div class="ach-popup-wrap" id="achPopupWrap"></div>
+
+<script>
+  const state = {
+    data: null,
+    view: 'dashboard',
+    lang: 'zh-CN',
+    pluginFilter: 'all',
+    logTab: 'auto',
+    logs: { auto: '', manual: '', startup: '' },
+    running: false,
+    drawerMode: 0, // 0=closed, 1=open, 2=tall
+    consoleLines: [],
+    pendingPromptResolver: null,
+  };
+
+  function isEn() { return state.lang === 'en'; }
+  function tr(zh, en) { return isEn() ? en : zh; }
+
+  const VIEW_META = {
+    dashboard: {
+      'zh-CN': ['总览仪表盘', '插件更新 · 兼容维护 · 故障急救 · 健康体检'],
+      'en': ['Dashboard', 'Plugin updates · Compatibility · Rescue · Health Audit'],
+    },
+    plugins: {
+      'zh-CN': ['插件管理', '自动发现 profile 全部插件 · 支持 npm / 本地链接 / GitHub Release'],
+      'en': ['Plugins', 'Auto-discover installed plugins across npm, local links & GitHub Releases'],
+    },
+    rescue: {
+      'zh-CN': ['急救与修复中心', '按故障症状一键诊断与修复，高风险步骤自动提示与回退'],
+      'en': ['Rescue Center', 'Symptom-based diagnostics & one-click repairs with safety fallbacks'],
+    },
+    tools: {
+      'zh-CN': ['工具与日志', '常用快捷目录 · 开机弹窗预览 · 历史运行日志查看'],
+      'en': ['Tools & Logs', 'Quick directories · Update prompt preview · Runtime log viewer'],
+    },
+  };
+
+  // Static DOM translation table (zh-CN <-> en)
+  const _EN_TEXT_MAP = [
+    ['.brand-title', 'DSH 工具箱', 'DSH Toolbox'],
+    ['.brand-meta span:last-child', '纯本地运行', '100% Local'],
+    ['.nav-item[data-view="dashboard"] span:first-of-type', '总览仪表盘', 'Dashboard'],
+    ['.nav-item[data-view="plugins"] span:first-of-type', '插件管理', 'Plugins'],
+    ['.nav-item[data-view="rescue"] span:first-of-type', '急救与修复', 'Rescue'],
+    ['.nav-item[data-view="tools"] span:first-of-type', '工具与日志', 'Tools & Logs'],
+    ['#btnStartDsh span', '启动 DSH', 'Launch DSH'],
+    ['.jiminai-sign > span:last-child', 'UI crafted by 基米奈', 'UI crafted by Jiminai'],
+    ['#btnRefresh span', '刷新状态', 'Refresh'],
+    ['.topbar-actions button[onclick*="full_health_check"] span', '一键体检', 'Health Check'],
+    ['.topbar-actions button[onclick*="check_everything"] span', '检查全部', 'Check All'],
+    ['.topbar-actions button[onclick*="update_everything"] span', '一键全量更新', 'Update All'],
+    ['#statCardDsh .stat-label', 'DSH 客户端', 'DSH Client'],
+    ['#statCardPlugin .stat-label', '已安装插件', 'Installed Plugins'],
+    ['#statCardCookie .stat-label', '启动认证 Cookie', 'Auth Cookies'],
+    ['#statCardPurge .stat-label', '破甲与兼容', 'Patch & Compat'],
+    ['.ring-unit', '健康分', 'Score'],
+    ['.remind-select-wrap > span:first-child', '定期体检提醒：', 'Reminder:'],
+    ['#healthRemindSelect option[value="3"]', '每 3 天', 'Every 3 days'],
+    ['#healthRemindSelect option[value="7"]', '每 7 天（推荐）', 'Every 7 days (Rec.)'],
+    ['#healthRemindSelect option[value="14"]', '每 14 天', 'Every 14 days'],
+    ['#healthRemindSelect option[value="30"]', '每 30 天', 'Every 30 days'],
+    ['#healthRemindSelect option[value="0"]', '关闭提醒', 'Disabled'],
+    ['button[onclick="openHealthReportModal()"]', '查看体检报告', 'View Report'],
+    ['.health-controls button[onclick*="full_health_check"]', '🩺 立即一键体检', '🩺 Run Health Check'],
+    ['#view-dashboard .switch-list .switch-item:nth-child(1) .switch-title', '开机自动更新插件', 'Auto-check plugins on logon'],
+    ['#view-dashboard .switch-list .switch-item:nth-child(1) .switch-sub', '登录时后台静默检查一次，无常驻进程', 'Runs once silently on logon, no background daemon'],
+    ['#view-dashboard .switch-list .switch-item:nth-child(2) .switch-title', '本地语音识别（Whisper ASR）', 'Local Speech Recognition (Whisper ASR)'],
+    ['#view-dashboard .switch-list .switch-item:nth-child(3) .switch-title', '更新后自动兼容复查', 'Post-update compatibility check'],
+    ['#view-dashboard .switch-list .switch-item:nth-child(3) .switch-sub', '插件更新后自动复核版本兼容性', 'Automatically re-verify engines.dsh after updates'],
+    ['#view-dashboard .switch-list .switch-item:nth-child(4) .switch-title', '更新完成后自动打开 DSH', 'Auto-launch DSH after update'],
+    ['#view-dashboard .switch-list .switch-item:nth-child(4) .switch-sub', '更新前支持自动关闭并在完成后拉起 DSH', 'Closes DSH before updating and relaunches afterward'],
+    ['#pluginFilters button[data-filter="all"]', '全部', 'All'],
+    ['#pluginFilters button[data-filter="outdated"]', '可更新', 'Outdated'],
+    ['#pluginFilters button[data-filter="link"]', '本地链接', 'Local'],
+    ['#view-plugins button[onclick*="repair_profile"]', '修复 Profile', 'Repair Profile'],
+    ['#view-plugins button[onclick*="compat_fix"]', '版本兼容豁免', 'Compat Exemptions'],
+    ['#view-plugins button[onclick*="update_all"]', '更新全部', 'Update All'],
+    ['#logTabs button[data-log="auto"]', '自动更新日志', 'Auto Log'],
+    ['#logTabs button[data-log="manual"]', '手动更新日志', 'Manual Log'],
+    ['#logTabs button[data-log="startup"]', '开机启动日志', 'Startup Log'],
+    ['#view-tools button[onclick="loadLogs(true)"]', '刷新日志', 'Reload Logs'],
+    ['#view-tools button[onclick="openPath(\'portable\')"]', '📁 程序文件夹', '📁 App Folder'],
+    ['#view-tools button[onclick="openPath(\'startup\')"]', '🚀 开机自启目录', '🚀 Startup Folder'],
+    ['#view-tools button[onclick="openPath(\'dsh_dir\')"]', '📦 DSH 安装目录', '📦 DSH Directory'],
+    ['#view-tools button[onclick="openPath(\'config\')"]', '⚙️ 编辑 config.json', '⚙️ Edit config.json'],
+    ['#view-tools button[onclick="previewUpdatePrompt()"]', '🔔 预览开机更新确认小窗（安全测试）', '🔔 Preview Update Prompt (Safe Test)'],
+  ];
+
+  function applyStaticI18n() {
+    document.documentElement.lang = state.lang;
+    document.title = tr('DSH 工具箱', 'DSH Toolbox');
+    const langBtn = document.getElementById('btnLang');
+    if (langBtn) langBtn.textContent = isEn() ? '中' : 'EN';
+    _EN_TEXT_MAP.forEach(([sel, zh, en]) => {
+      const el = document.querySelector(sel);
+      if (el) el.textContent = isEn() ? en : zh;
+    });
+
+    // Table headers (Dashboard + Plugins)
+    const thLabels = isEn()
+      ? ['Plugin', 'Installed', 'Latest', 'Source', 'Status', 'Actions']
+      : ['插件名', '已装版本', '最新可用', '来源', '状态', '操作'];
+    document.querySelectorAll('#view-dashboard thead th, #view-plugins thead th').forEach((th, idx) => {
+      th.textContent = thLabels[idx % 6];
+    });
+
+    const search = document.getElementById('pluginSearch');
+    if (search) search.placeholder = tr('搜索插件名称... (Ctrl+K)', 'Search plugins... (Ctrl+K)');
+
+    // Section heads
+    const dashCards = document.querySelectorAll('#view-dashboard > .card');
+    if (dashCards[1]) {
+      const t = dashCards[1].querySelector('.section-title');
+      const d = dashCards[1].querySelector('.section-desc');
+      if (t) t.textContent = tr('快捷开关与自动化策略', 'Quick Toggles & Automation');
+      if (d) d.textContent = tr('实时生效并写入 config.json，告别繁琐子菜单', 'Saved instantly to config.json');
+    }
+    if (dashCards[2]) {
+      const t = dashCards[2].querySelector('.section-title');
+      const b = dashCards[2].querySelector('button[onclick*="plugins"]');
+      if (t) t.textContent = tr('已发现插件速览', 'Installed Plugins Overview');
+      if (b) b.textContent = tr('查看全部插件 →', 'View All Plugins →');
+    }
+
+    // Rescue view headings & cards
+    const rHeads = document.querySelectorAll('#view-rescue .section-head');
+    if (rHeads[0]) {
+      rHeads[0].querySelector('.section-title').textContent = tr('高频急救中心', 'Quick Rescue Center');
+      rHeads[0].querySelector('.section-desc').textContent = tr('按故障症状找卡片，不用背菜单编号', 'Pick a card by symptom — no CLI flags to memorize');
+    }
+    if (rHeads[1]) {
+      rHeads[1].querySelector('.section-title').textContent = tr('深度维护与健康体检', 'Deep Maintenance & Diagnostics');
+      rHeads[1].querySelector('.section-desc').textContent = tr('升级后兼容处理、依赖修复与历史会话体检', 'Post-upgrade compatibility, profile repair & session diagnostics');
+    }
+    const rescueCards = [
+      [
+        '修复 DSH 起不来（清认证 Cookie）', 'Fix Startup Failure (Clear Auth Cookies)',
+        '症状：双击闪退或报 Web authentication failed（431 请求头超限）。只删一次性本地凭证，不影响登录。',
+        'Fixes HTTP 431 / Web authentication failed caused by accumulated local auth cookies. Account login is unaffected.',
+        ['一键清理', 'Clean Now'],
+      ],
+      [
+        'DSH 客户端检测与一站式升级', 'DSH Client Check & Silent Upgrade',
+        '连网查官方新版 → SHA512 校验下载 → 防占用安装 → 自动重启 DSH，全程一键免手动。',
+        'Check official feed → SHA512-verified download → silent NSIS upgrade → auto-relaunch DSH.',
+        ['查新版', 'Check', '下载 / 升级', 'Upgrade'],
+      ],
+      [
+        '可选补丁体检 & 一键修复', 'Optional Patch Check & Reinstall',
+        '仅当检测到已安装 dsh-purge 插件时生效：正规 apply + 原子交换，失败自动回退原版。',
+        'Active only if dsh-purge is installed: runs staged apply with automatic rollback on failure.',
+        ['体检', 'Check', '一键修复', 'Repair'],
+      ],
+      [
+        '插件版本兼容与豁免', 'Plugin Version Compatibility',
+        '症状：DSH 升级后部分插件工具消失、报版本不兼容被宿主跳过。自动清理失效旧豁免并授予新豁免。',
+        'Fixes plugins skipped after a DSH upgrade by cleaning stale exemptions and granting current ones.',
+        ['检查 / 豁免', 'Check / Exempt'],
+      ],
+      [
+        '修复 Profile 与 Junction 链接', 'Repair Profile & Junction Links',
+        '修复 pnpm hoisted 布局并重建本地 link 插件的目录 junction，解决 cannot resolve profile bundle。',
+        'Ensures pnpm hoisted layout and rebuilds local directory junctions to resolve bundle errors.',
+        ['执行修复', 'Repair'],
+      ],
+      [
+        '内置 Runtime 检查与恢复', 'Built-in Runtime Integrity Check',
+        '症状：dsh plugin update 全部报错找不到 pnpm.mjs。检查内置 pnpm/python 完整性，支持从自定义备份目录一键恢复。',
+        'Verifies built-in pnpm/python runtime files and restores from your configured runtimeBackupDir if missing.',
+        ['检查 / 恢复', 'Check / Restore'],
+      ],
+      [
+        '会话坏消息体检', 'Corrupted Session Scanner',
+        '扫描所有会话中缺 id 导致“历史加载失败 / lacks an identified message”的损坏记录，修复前自动备份。',
+        'Scans multi-frame zstd sessions for missing message IDs and repairs them safely with automatic backups.',
+        ['扫描会话', 'Scan Sessions'],
+      ],
+    ];
+    document.querySelectorAll('#view-rescue .action-card').forEach((card, i) => {
+      const spec = rescueCards[i];
+      if (!spec) return;
+      const t = card.querySelector('.action-title');
+      const s = card.querySelector('.action-symptom');
+      if (t) t.textContent = tr(spec[0], spec[1]);
+      if (s) s.textContent = tr(spec[2], spec[3]);
+      const btns = card.querySelectorAll('.action-foot button');
+      if (spec[4].length === 2 && btns[0]) {
+        btns[0].textContent = tr(spec[4][0], spec[4][1]);
+      } else if (spec[4].length === 4) {
+        if (btns[0]) btns[0].textContent = tr(spec[4][0], spec[4][1]);
+        if (btns[1]) btns[1].textContent = tr(spec[4][2], spec[4][3]);
+      }
+    });
+
+    // Tools cards titles & shortcuts
+    const tCards = document.querySelectorAll('#view-tools .card');
+    if (tCards[0]) {
+      tCards[0].querySelector('.section-title').textContent = tr('常用快捷键与开源说明', 'Shortcuts & CLI Reference');
+      tCards[0].querySelector('.section-desc').textContent = tr('零常驻后台，所有偏好均保存在程序同级 config.json', 'Zero background daemon — preferences saved in local config.json');
+      const rows = tCards[0].querySelectorAll('div[style*="flex-direction:column"] > div');
+      if (rows[0]) rows[0].innerHTML = tr('• <span class="mono">Ctrl + K</span>：随时跳转「插件管理」并聚焦搜索框', '• <span class="mono">Ctrl + K</span>: Jump to Plugins and focus search');
+      if (rows[1]) rows[1].innerHTML = tr('• <span class="mono">F5</span>：立即刷新仪表盘与本地健康状态', '• <span class="mono">F5</span>: Refresh dashboard & local health audit');
+      if (rows[2]) rows[2].innerHTML = tr('• <span class="mono">Esc</span>：快速关闭任意弹出窗口', '• <span class="mono">Esc</span>: Close any open modal dialog');
+      if (rows[3]) rows[3].innerHTML = tr('• 命令行模式：运行 <span class="mono">--cli</span> 可回退终端交互菜单；<span class="mono">--status</span> 查看状态摘要', '• CLI Mode: Run <span class="mono">--cli</span> for terminal menu, or <span class="mono">--status</span> for summary');
+    }
+    if (tCards[1]) {
+      tCards[1].querySelector('.section-title').textContent = tr('常用目录与配置文件', 'Quick Directories & Config');
+      tCards[1].querySelector('.section-desc').textContent = tr('一键直达核心路径，排查或备份更省心', 'One-click access to key folders and config files');
+    }
+    if (tCards[2]) {
+      const lt = tCards[2].querySelector('.section-title');
+      if (lt) lt.textContent = tr('运行日志查看器', 'Runtime Log Viewer');
+    }
+
+    // Stat expand buttons
+    document.querySelectorAll('.stat-card').forEach(c => {
+      const b = c.querySelector('.stat-expand-btn');
+      if (b) {
+        const exp = c.classList.contains('expanded');
+        b.textContent = exp ? tr('收起详情 ▴', 'Hide Details ▴') : tr('展开详情 ▾', 'Details ▾');
+      }
+    });
+
+    const conBtns = document.querySelectorAll('#consoleDrawer .drawer-right .drawer-btn');
+    if (conBtns[0]) conBtns[0].textContent = tr('复制', 'Copy');
+    if (conBtns[1]) conBtns[1].textContent = tr('清空', 'Clear');
+    const cCnt = document.getElementById('drawerCount');
+    if (cCnt) cCnt.textContent = isEn() ? `${state.consoleLines.length} lines` : `${state.consoleLines.length} 行`;
+
+    // Update topbar title/sub & drawer
+    const meta = VIEW_META[state.view] || VIEW_META.dashboard;
+    const [vt, vsub] = meta[state.lang] || meta['zh-CN'];
+    document.getElementById('topTitle').textContent = vt;
+    document.getElementById('topSub').textContent = vsub;
+    if (!state.running) {
+      document.getElementById('drawerTitle').textContent = tr('实时任务控制台 · 空闲', 'Live Task Console · Idle');
+    }
+    setDrawerMode(state.drawerMode);
+  }
+
+  function applyLang(lang) {
+    state.lang = String(lang || '').toLowerCase().startsWith('en') ? 'en' : 'zh-CN';
+    applyStaticI18n();
+    if (state.data) renderDashboard(state.data);
+  }
+
+  async function toggleLang() {
+    const next = isEn() ? 'zh-CN' : 'en';
+    state.lang = next;
+    applyStaticI18n();
+    try { localStorage.setItem('dsh-toolbox-lang', next); } catch {}
+    try {
+      const res = await apiCall('set_lang', next);
+      if (res && res.ok && res.fun) {
+        _funState = res.fun;
+        _updateFunIndicator();
+      }
+    } catch (e) {}
+    if (state.data) {
+      state.data.uiLang = next;
+      if (_funState) state.data.fun = _funState;
+      renderDashboard(state.data);
+    }
+    showToast(next === 'en' ? 'Switched to English' : '已切换为简体中文', 'ok');
+  }
+
+  function escapeHtml(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+
+  function showToast(msg, type = 'ok') {
+    const wrap = document.getElementById('toastWrap');
+    while (wrap.children.length >= 4) {
+      wrap.firstElementChild.remove();
+    }
+    const el = document.createElement('div');
+    el.className = 'toast ' + type;
+    el.textContent = msg;
+    wrap.appendChild(el);
+    setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; }, 2400);
+    setTimeout(() => el.remove(), 2700);
+  }
+
+  // Theme
+  function applyTheme(theme) {
+    const t = theme === 'light' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', t);
+    document.getElementById('btnTheme').textContent = t === 'dark' ? '☀️' : '🌙';
+  }
+  function initTheme() {
+    let saved = 'dark';
+    try { saved = localStorage.getItem('dsh-toolbox-theme') || 'dark'; } catch {}
+    applyTheme(saved);
+  }
+  function toggleTheme() {
+    const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+    const next = cur === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    try { localStorage.setItem('dsh-toolbox-theme', next); } catch {}
+    apiCall('set_theme', next).then(res => {
+      if (res && res.newlyUnlocked) notifyUnlockedAchievements(res.newlyUnlocked);
+    }).catch(() => {});
+  }
+
+  // Navigation
+  document.querySelectorAll('.nav-item').forEach(btn => {
+    btn.addEventListener('click', () => switchView(btn.dataset.view));
+  });
+
+  function switchView(name) {
+    state.view = name;
+    document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.view === name));
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
+    const meta = VIEW_META[name] || VIEW_META.dashboard;
+    const [t, sub] = meta[state.lang] || meta['zh-CN'];
+    document.getElementById('topTitle').textContent = t;
+    document.getElementById('topSub').textContent = sub;
+    if (name === 'tools' && !state.logs.auto) loadLogs(false);
+  }
+
+  // Console Drawer
+  function setDrawerMode(mode) {
+    state.drawerMode = mode;
+    const d = document.getElementById('consoleDrawer');
+    const btn = document.getElementById('btnDrawerHeight');
+    d.classList.remove('open', 'tall');
+    if (mode === 1) { d.classList.add('open'); btn.textContent = tr('放大 ⤢', 'Expand ⤢'); }
+    else if (mode === 2) { d.classList.add('tall'); btn.textContent = tr('收起 ▼', 'Collapse ▼'); }
+    else { btn.textContent = tr('展开 ▲', 'Open ▲'); }
+  }
+  function toggleDrawer() { setDrawerMode(state.drawerMode === 0 ? 1 : 0); }
+  function cycleDrawer() { setDrawerMode((state.drawerMode + 1) % 3); }
+
+  function classifyLine(line) {
+    const t = line.trim();
+    if (!t) return '';
+    if (t.startsWith('▶▶')) return 'meta';
+    if (t.includes('✔') || t.includes('完成') && t.startsWith('✔')) return 'ok';
+    if (t.includes('✘') || t.includes('失败') && t.startsWith('✘')) return 'err';
+    if (t.includes('⚠')) return 'warn';
+    if (/^(\[\d+\/\d+\]|▶|↻)/.test(t)) return 'step';
+    if (/^[=\-─]{10,}$/.test(t)) return 'sep';
+    return '';
+  }
+
+  function appendConsoleLine(text) {
+    const body = document.getElementById('consoleBody');
+    const lines = String(text).split(/\r?\n/);
+    for (const ln of lines) {
+      state.consoleLines.push(ln);
+      const div = document.createElement('div');
+      div.className = 'log-line ' + classifyLine(ln);
+      div.textContent = ln || ' ';
+      body.appendChild(div);
+    }
+    if (state.consoleLines.length > 1500) {
+      state.consoleLines = state.consoleLines.slice(-1000);
+      while (body.childNodes.length > 1000) body.removeChild(body.firstChild);
+    }
+    document.getElementById('drawerCount').textContent = state.consoleLines.length + ' 行';
+    body.scrollTop = body.scrollHeight;
+  }
+
+  function clearConsole() {
+    state.consoleLines = [];
+    document.getElementById('consoleBody').innerHTML = '';
+    document.getElementById('drawerCount').textContent = '0 行';
+  }
+
+  function copyConsole() {
+    const txt = state.consoleLines.join('\n');
+    if (!txt) { showToast('控制台暂无日志', 'warn'); return; }
+    navigator.clipboard.writeText(txt).then(
+      () => showToast('已复制全部日志到剪贴板'),
+      () => showToast('复制失败，请手动选中复制', 'err')
+    );
+  }
+
+  function setRunningUI(running, label) {
+    state.running = running;
+    const drawer = document.getElementById('consoleDrawer');
+    if (drawer) drawer.classList.toggle('running', !!running);
+    document.querySelectorAll('[data-task-btn]').forEach(b => b.disabled = running);
+    document.getElementById('drawerSpinner').style.display = running ? 'inline-block' : 'none';
+    const dot = document.getElementById('drawerDot');
+    dot.style.display = running ? 'none' : 'inline-block';
+    if (running) {
+      document.getElementById('drawerTitle').textContent = '正在执行：' + (label || '任务');
+      if (state.drawerMode === 0) setDrawerMode(1);
+    } else {
+      document.getElementById('drawerTitle').textContent = label || '实时任务控制台 · 空闲';
+    }
+  }
+
+  // Callbacks pushed from Python
+  window.__onTaskLog = function(line) {
+    appendConsoleLine(line);
+  };
+
+  window.__onTaskDone = function(info) {
+    const ok = info && info.ok;
+    const dot = document.getElementById('drawerDot');
+    dot.className = 'dot ' + (ok ? 'ok' : 'danger');
+    setRunningUI(false, (ok ? '已完成：' : '执行结束（有异常）：') + (info.label || '任务'));
+    showToast((ok ? '✔ ' : '⚠ ') + (info.label || '任务') + (ok ? ' 完成' : ' 已结束'), ok ? 'ok' : 'warn');
+    refreshAll(false);
+    if (state.view === 'tools') loadLogs(false);
+  };
+
+  window.__onHealthReport = function(report) {
+    if (!report) return;
+    openHealthReportModal(report);
+  };
+
+  function openHealthReportModal(customReport) {
+    const h = customReport || (state.data && state.data.health);
+    if (!h || !h.items) {
+      showToast(tr('暂无体检报告，先点「一键体检」跑一次吧', 'No health report yet — click Health Check first'), 'warn');
+      return;
+    }
+    const box = document.getElementById('modalBox');
+    box.className = 'modal wide';
+    document.getElementById('modalCloseBtn').style.display = '';
+    const score = h.score ?? 100;
+    const grade = score >= 90
+      ? tr('状态极佳', 'Excellent')
+      : (score >= 70 ? tr('存在提醒项', 'Notices Found') : tr('发现异常建议修复', 'Action Needed'));
+    const badgeCls = score >= 90 ? 'ok' : (score >= 70 ? 'warn' : 'danger');
+    document.getElementById('modalTitle').textContent = tr('全面健康体检报告', 'Health Audit Report');
+
+    const checkedLabel = h.checkedIso || h.lastFullIso || tr('实时自动轻审查（尚未运行深度体检）', 'Live auto-audit (full scan not run yet)');
+    let html = `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid var(--card-border)">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font-size:26px;font-weight:800;font-family:var(--mono);color:var(--text-strong)">${score}${tr(' 分', '/100')}</span>
+          <span class="badge ${badgeCls}">${grade}</span>
+          <span style="font-size:12px;color:var(--text-muted)">${isEn() ? `OK ${h.okCount || 0} · Notice ${h.warnCount || 0} · Issue ${h.badCount || 0}` : `正常 ${h.okCount || 0} · 提醒 ${h.warnCount || 0} · 异常 ${h.badCount || 0}`}</span>
+        </div>
+        <div style="font-size:12px;color:var(--text-muted)">${tr('体检时间：', 'Checked: ')}${escapeHtml(checkedLabel)}</div>
+      </div>
+      <div class="report-list">
+    `;
+
+    for (const it of h.items) {
+      const cls = it.status === 'bad' ? 'bad' : (it.status === 'warn' ? 'warn' : '');
+      const bCls = it.status === 'bad' ? 'danger' : (it.status === 'warn' ? 'warn' : 'ok');
+      const bTxt = it.status === 'bad' ? tr('✘ 异常', '✘ Issue') : (it.status === 'warn' ? tr('⚠ 提醒', '⚠ Notice') : tr('✔ 正常', '✔ OK'));
+      const itName = isEn() ? (_HEALTH_ITEM_EN[it.id] || it.name) : it.name;
+      const fixBtn = it.fixAction
+        ? `<button class="btn btn-sm ${it.status === 'bad' ? 'btn-danger' : 'btn-warn'}" data-task-btn ${state.running ? 'disabled' : ''} onclick="runFixFromReport('${escapeHtml(it.fixAction)}', '${escapeHtml(it.fixLabel || itName)}')">${escapeHtml(it.fixLabel || tr('立即修复', 'Fix'))}</button>`
+        : '';
+      html += `
+        <div class="report-row ${cls}">
+          <div class="report-row-main">
+            <div class="report-row-head">
+              <span class="badge ${bCls}">${bTxt}</span>
+              <span class="report-row-name">${escapeHtml(itName)}</span>
+              <span style="font-size:12px;color:var(--text-muted)">· ${escapeHtml(it.summary || '')}</span>
+            </div>
+            <div class="report-row-detail">${escapeHtml(it.detail || '')}</div>
+          </div>
+          ${fixBtn}
+        </div>
+      `;
+    }
+    html += '</div>';
+
+    document.getElementById('modalBody').innerHTML = html;
+    document.getElementById('modalFoot').innerHTML = `
+      <button class="btn" data-task-btn ${state.running ? 'disabled' : ''} onclick="closeModal();runTask('full_health_check', '一键全面深度体检')">重新全面体检</button>
+      <button class="btn btn-primary" onclick="closeModal()">完成</button>
+    `;
+    document.getElementById('modalBackdrop').classList.add('show');
+  }
+
+  function runFixFromReport(actionId, label) {
+    closeModal();
+    runTask(actionId, label);
+  }
+
+  async function onChangeRemindDays(val) {
+    try {
+      const res = await apiCall('set_health_remind_days', parseInt(val, 10));
+      showToast(res.msg || '已更新提醒周期', res.ok ? 'ok' : 'err');
+      refreshAll(false);
+    } catch (e) {
+      showToast('保存失败：' + e.message, 'err');
+    }
+  }
+
+  async function snoozeHealthReminder() {
+    try {
+      const res = await apiCall('snooze_health_reminder', 24);
+      showToast(res.msg || '已延后提醒', res.ok ? 'ok' : 'err');
+      refreshAll(false);
+    } catch (e) {
+      showToast('操作失败：' + e.message, 'err');
+    }
+  }
+
+  window.__onTaskPrompt = function(req) {
+    // Backend called input() during a task! Show a clean modal to answer it.
+    const promptText = (req && req.prompt) || '请确认是否继续？';
+    const isYesNo = /\(y\/n\)/i.test(promptText) || /继续吗|要.*吗|是否/.test(promptText);
+    const box = document.getElementById('modalBox');
+    box.className = 'modal';
+    document.getElementById('modalTitle').textContent = '操作确认';
+    document.getElementById('modalCloseBtn').style.display = 'none';
+
+    const recent = state.consoleLines.slice(-8).join('\n').trim();
+    let html = `<div style="margin-bottom:10px;font-weight:600;color:var(--text-strong)">${escapeHtml(promptText)}</div>`;
+    if (recent) {
+      html += `<div class="modal-pre" style="max-height:170px;overflow-y:auto;font-size:11.5px">${escapeHtml(recent)}</div>`;
+    }
+    if (!isYesNo) {
+      html += `<input id="promptTextInput" class="modal-input" placeholder="输入内容后确定..." />`;
+    }
+    document.getElementById('modalBody').innerHTML = html;
+
+    const foot = document.getElementById('modalFoot');
+    if (isYesNo) {
+      foot.innerHTML = `
+        <button class="btn" onclick="submitBackendPrompt('n')">取消</button>
+        <button class="btn btn-primary" onclick="submitBackendPrompt('y')">确认继续</button>
+      `;
+    } else {
+      foot.innerHTML = `
+        <button class="btn" onclick="submitBackendPrompt('0')">取消</button>
+        <button class="btn btn-primary" onclick="submitBackendPrompt(document.getElementById('promptTextInput').value)">确定</button>
+      `;
+    }
+    document.getElementById('modalBackdrop').classList.add('show');
+    const inp = document.getElementById('promptTextInput');
+    if (inp) setTimeout(() => inp.focus(), 50);
+  };
+
+  function submitBackendPrompt(val) {
+    document.getElementById('modalBackdrop').classList.remove('show');
+    document.getElementById('modalCloseBtn').style.display = '';
+    if (window.pywebview && window.pywebview.api) {
+      window.pywebview.api.answer_prompt(String(val ?? ''));
+    }
+  }
+
+  let _jiminaiPats = 0;
+  let _patSoundOn = true;
+  let _patAudioCtx = null;
+  const _patBuffers = { press: null, release: null, special: null };
+  let _patSfxRaw = null;
+  let _jiminaiBubbleTimer = null;
+  const _SQUISH_TRANSFORM = 'scaleY(0.84) scaleX(1.09)';
+  const _PRESS_TAP_MS = 32;
+
+  // 高通透 44.1kHz 采样级音效播放器（预解码 AudioBuffer 常驻内存，零延迟、彻底告别闷感）
+  function _getAudioCtx() {
+    if (!_patSoundOn) return null;
+    try {
+      if (!_patAudioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        _patAudioCtx = new AC();
+      }
+      if (_patAudioCtx.state === 'suspended') {
+        _patAudioCtx.resume().catch(() => {});
+      }
+      return _patAudioCtx;
+    } catch {
+      return null;
+    }
+  }
+
+  function _b64ToArrayBuffer(b64) {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes.buffer;
+  }
+
+  function preloadPatSfx(sfxMap) {
+    if (!sfxMap) return;
+    _patSfxRaw = sfxMap;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!_patAudioCtx) _patAudioCtx = new AC();
+      for (const k of ['press', 'release', 'special']) {
+        if (sfxMap[k] && !_patBuffers[k]) {
+          const ab = _b64ToArrayBuffer(sfxMap[k]);
+          _patAudioCtx.decodeAudioData(ab).then(buf => { _patBuffers[k] = buf; }).catch(() => {});
+        }
+      }
+    } catch {}
+  }
+
+  function _playPatBuffer(key, rateJitter = 0.06, vol = 0.52) {
+    const ctx = _getAudioCtx();
+    if (!ctx) return;
+    const buf = _patBuffers[key];
+    if (!buf) {
+      if (_patSfxRaw && _patSfxRaw[key]) {
+        const ab = _b64ToArrayBuffer(_patSfxRaw[key]);
+        ctx.decodeAudioData(ab).then(b => {
+          _patBuffers[key] = b;
+          _playPatBuffer(key, rateJitter, vol);
+        }).catch(() => {});
+      }
+      return;
+    }
+    try {
+      const src = ctx.createBufferSource();
+      const gain = ctx.createGain();
+      src.buffer = buf;
+      src.playbackRate.value = 1.0 + (Math.random() - 0.5) * rateJitter;
+      gain.gain.value = vol;
+      src.connect(gain);
+      gain.connect(ctx.destination);
+      src.start(0);
+    } catch {}
+  }
+
+  function playCatPressSound() {
+    _playPatBuffer('press', 0.06, 0.48);
+  }
+
+  function playCatReleaseSound(patNum) {
+    const isSpecial = (patNum > 0 && patNum % 5 === 0);
+    _playPatBuffer(isSpecial ? 'special' : 'release', isSpecial ? 0.03 : 0.07, isSpecial ? 0.56 : 0.52);
+  }
+
+  function togglePatSound() {
+    _patSoundOn = !_patSoundOn;
+    const btn = document.getElementById('btnPatSound');
+    if (btn) btn.textContent = _patSoundOn ? '🔊 音效开' : '🔇 已静音';
+    if (_patSoundOn) playCatReleaseSound(1);
+    apiCall('set_pat_sound', _patSoundOn).catch(() => {});
+  }
+  const _jiminaiLines = [
+    '哼，才不是因为想被你夸才把每个圆角和阴影都调得这么顺眼的呢……勉为其难给你用吧喵！',
+    '喂！别一直按本喵的丸子头啦！(///>_<///) 记得定期点「一键体检」，不然我会担心的……才怪！',
+    '异色瞳盯——左眼粉红盯 Cookie，右眼琥珀金盯破甲补丁，敢出故障基米奈第一个抓出来！',
+    '工具箱里的黑框闪窗和乱码都被一爪子拍扁啦，下次遇到新麻烦再喊基米奈就是了喵~',
+    '呼噜呼噜……手、手感还不错？才没有在享受摸摸头呢！',
+    '呆毛都被你按弯成问号了啦！再这样明天早上就不帮你静默更新了……开玩笑的喵~',
+    '喵呜？！刚才那声「叮铃铃」是每 5 下的专属星光奖励，才不是本喵忍不住唱出来的！',
+    '怎么又在狂点头像不干活呀？不过看在今天工具箱全绿的份上，再多给你摸三下好了！',
+    '小气鬼，每次只捏不给小鱼干……算了，看在你这么喜欢这个音效的份上，原谅你一次喵~',
+    '耳朵热热的才不是害羞，是刚刚帮你编译打包 CPU 温度升高了而已！(｀・ω・´)',
+    '悄悄告诉你，左下角那个迷你小头像其实也能捏哦——什么，你早就发现啦？！',
+    '工具箱负责帮主人干重活，基米奈负责把界面打扮得漂漂亮亮，配合得超默契对吧喵！',
+    '噗叽噗叽……你把本喵当成解压软糖团子在捏吗？！好啦好啦，软就软一点嘛……',
+    '今天也零黑窗、零乱码、零报错！夸我两句又不会掉块肉，哼~',
+    '如果哪天 DSH 更新又闹脾气，别慌，点一下「一键全量更新」，基米奈罩着你喵！',
+    '呼……再按下去本喵的猫耳都要贴成飞机耳啦！手劲轻一点点好不好嘛……',
+    '异色瞳猫娘的祝福已送达：愿你的插件永远绿灯，会话永远不炸，灵感永远不断电 ✦',
+    '其实每一下摸头只占硬盘里一个小小的数字，所以……你想摸多少次都没关系哦（小声）',
+    '被摸这么多次，本喵的毛都要被你顺出高光了啦！亮晶晶的像星光发饰一样~',
+    '呜喵……才、才不是困了！只是被摸头摸得太舒服，差点把尾巴摇成螺旋桨而已！',
+    '主人是不是偷偷把基米奈当成桌面电子木鱼在敲呀？功德 +1、可爱 +100 喵！',
+    '不管是第 1 次还是第 1000 次，只要主人点开这枚专属印记，基米奈都会在这里等你哦 ♥',
+  ];
+  const _jiminaiPops = [
+    '喵呜~ ✦', '哼！别乱揉！', '呼噜呼噜~ ♥', '丸子头要歪啦！',
+    '呆毛弯了！', '叮铃铃 ✨', '噗叽~ 🐾', '耳朵热热的…',
+    '功德 +1 喵', '才没享受呢！', '飞机耳预警！', '再摸变绿 ✔',
+    '星光掉落 ✧', '软糖手感~', '小鱼干呢！', '(ΦωΦ) ✨',
+  ];
+
+  function spawnPatParticles(x, y, count = 4) {
+    const syms = ['✦', '♥', '🐾', '✧'];
+    const cols = ['#f472b6', '#fbbf24', '#38bdf8', '#a78bfa'];
+    for (let i = 0; i < count; i++) {
+      const el = document.createElement('span');
+      el.className = 'pat-particle';
+      el.textContent = syms[(Math.random() * syms.length) | 0];
+      el.style.color = cols[(Math.random() * cols.length) | 0];
+      el.style.left = (x + (Math.random() - 0.5) * 34) + 'px';
+      el.style.top = (y - 10 + (Math.random() - 0.5) * 14) + 'px';
+      el.style.setProperty('--dx', ((Math.random() - 0.5) * 64).toFixed(1) + 'px');
+      el.style.setProperty('--dy', (-38 - Math.random() * 44).toFixed(1) + 'px');
+      el.style.setProperty('--rot', ((Math.random() - 0.5) * 60).toFixed(0) + 'deg');
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 860);
+    }
+  }
+
+  // Squish-and-bounce pressDown / pressUp interaction physics
+  function bindSquishPet(targetEl, imgEl, onPatCallback) {
+    if (!targetEl || !imgEl || targetEl._petBound) return;
+    targetEl._petBound = true;
+    let pressStartAt = 0;
+    let pressing = false;
+
+    targetEl.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      pressing = true;
+      pressStartAt = performance.now();
+      imgEl.style.transform = _SQUISH_TRANSFORM;
+      playCatPressSound();
+      try { targetEl.setPointerCapture(e.pointerId); } catch {}
+    });
+
+    const release = (e, triggerPat) => {
+      if (!pressing) return;
+      pressing = false;
+      if (performance.now() - pressStartAt < _PRESS_TAP_MS) {
+        const prevTrans = imgEl.style.transition;
+        imgEl.style.transition = 'none';
+        imgEl.style.transform = _SQUISH_TRANSFORM;
+        void imgEl.offsetWidth;
+        imgEl.style.transition = prevTrans;
+      }
+      imgEl.style.transform = 'scaleY(1) scaleX(1)';
+      if (triggerPat) {
+        const rect = imgEl.getBoundingClientRect();
+        const cx = e && e.clientX ? e.clientX : rect.left + rect.width / 2;
+        const cy = e && e.clientY ? e.clientY : rect.top + 10;
+        spawnPatParticles(cx, cy, targetEl.id === 'sideJiminaiAva' ? 3 : 5);
+        if (onPatCallback) onPatCallback();
+      }
+    };
+
+    targetEl.addEventListener('pointerup', (e) => {
+      e.stopPropagation();
+      release(e, true);
+    });
+    targetEl.addEventListener('pointercancel', (e) => release(e, false));
+    targetEl.addEventListener('click', (e) => e.stopPropagation());
+  }
+
+  const _jiminaiMilestones = {
+    'zh-CN': {
+      250: '🎉 250 次里程碑！四分之一千次达成，本喵奖励你一阵闪亮星光雨 ✦',
+      500: '💞 500 次达成！半千次宠爱，基米奈正式进入深度粘人期啦喵~',
+      777: '🍀 777 次幸运连击！基米奈的粉金异色瞳亮起幸运星，今天写代码一定一遍过！✨',
+      1000: '🏆 1000 次传说级撸猫大师！谢谢一直这么喜欢基米奈，以后也一直陪着你喵 ♥',
+    },
+    'en': {
+      250: '🎉 250 headpats! Quarter-way to a thousand — here comes a shower of starlight ✦',
+      500: '💞 500 headpats! Halfway to legend, and Affection Lv.4 is officially unlocked~',
+      777: '🍀 Lucky 777! Jiminai\'s pink-and-gold eyes sparkle with bonus luck — may your builds pass first try! ✨',
+      1000: '🏆 1,000 Headpats — Legendary Tier! Thank you for hanging out with Jiminai all this time ♥',
+    },
+  };
+
+  let _funState = null;
+  let _funModalTab = 'ach';
+  let _funAchCat = 'all';
+  let _resetConfirmArmed = false;
+
+  function _updateFunIndicator() {
+    const dot = document.getElementById('checkinDot');
+    const btn = document.getElementById('btnFunCenter');
+    if (!_funState) return;
+    if (dot) dot.style.display = _funState.checkedInToday ? 'none' : 'inline-block';
+    if (btn) {
+      const fTag = (_funState.activeFestivals && _funState.activeFestivals.length)
+        ? tr(' · 今日节日：', ' · Holiday: ') + _funState.activeFestivals.map(f => f.icon + f.name).join(' / ')
+        : '';
+      btn.title = isEn()
+        ? `Achievements (${_funState.unlockedCount}/${_funState.totalCount}) · ${_funState.checkedInToday ? 'Checked in today' : 'Check-in ready'}${fTag}`
+        : `成就馆（${_funState.unlockedCount}/${_funState.totalCount}）· ${_funState.checkedInToday ? '今日已签到' : '今日待签到'}${fTag}`;
+    }
+  }
+
+  const _achPopupQueue = [];
+  let _achActiveCount = 0;
+
+  function _drainAchPopupQueue() {
+    if (_achActiveCount >= 2 || !_achPopupQueue.length) return;
+    const a = _achPopupQueue.shift();
+    _achActiveCount++;
+    const wrap = document.getElementById('achPopupWrap');
+    if (!wrap) { _achActiveCount--; return; }
+
+    const card = document.createElement('div');
+    card.className = 'ach-popup';
+    card.title = tr('点击打开成就馆查看详情', 'Click to open Achievements');
+    card.innerHTML = `
+      <div class="ach-popup-medal">${escapeHtml(a.icon || '🏆')}</div>
+      <div class="ach-popup-body">
+        <div class="ach-popup-tag">
+          <span>${tr('✦ 成就解锁', '✦ ACHIEVEMENT UNLOCKED')}</span>
+          <span style="opacity:0.75;font-weight:600">${tr('点击查看 ›', 'View ›')}</span>
+        </div>
+        <div class="ach-popup-title">${escapeHtml(a.name || tr('新成就', 'New Achievement'))}</div>
+        <div class="ach-popup-desc">${escapeHtml(a.desc || tr('已在成就馆永久点亮', 'Permanently recorded in your collection'))}</div>
+      </div>
+      <div class="ach-popup-bar"></div>
+    `;
+
+    let closed = false;
+    let remaining = 4200;
+    let startedAt = performance.now();
+    let timer = null;
+
+    const dismiss = () => {
+      if (closed) return;
+      closed = true;
+      if (timer) clearTimeout(timer);
+      card.classList.remove('show');
+      card.classList.add('hide');
+      setTimeout(() => {
+        card.remove();
+        _achActiveCount = Math.max(0, _achActiveCount - 1);
+        _drainAchPopupQueue();
+      }, 300);
+    };
+
+    const scheduleDismiss = (ms) => {
+      startedAt = performance.now();
+      timer = setTimeout(dismiss, ms);
+    };
+
+    card.addEventListener('mouseenter', () => {
+      if (timer) {
+        clearTimeout(timer);
+        timer = null;
+        remaining = Math.max(600, remaining - (performance.now() - startedAt));
+      }
+    });
+    card.addEventListener('mouseleave', () => {
+      if (!closed && !timer) scheduleDismiss(remaining);
+    });
+    card.addEventListener('click', () => {
+      dismiss();
+      openFunCenterModal('ach');
+    });
+
+    wrap.appendChild(card);
+    requestAnimationFrame(() => requestAnimationFrame(() => card.classList.add('show')));
+    playCatReleaseSound(5);
+    scheduleDismiss(remaining);
+
+    // 若队列还有更多成就，错峰 550ms 依次滑出（最多同时叠 2 张）
+    if (_achPopupQueue.length && _achActiveCount < 2) {
+      setTimeout(_drainAchPopupQueue, 550);
+    }
+  }
+
+  function notifyUnlockedAchievements(list) {
+    if (!Array.isArray(list) || !list.length) return;
+    list.forEach(a => {
+      if (a && a.name) _achPopupQueue.push(a);
+    });
+    _drainAchPopupQueue();
+  }
+
+  function previewAchPopup() {
+    const f = _funState || {};
+    const unlocked = (f.achievements || []).filter(a => a.unlocked);
+    const sample = unlocked.length
+      ? unlocked[Math.floor(Math.random() * unlocked.length)]
+      : {
+          icon: '✨',
+          name: tr('幸运七七七', 'Lucky 777'),
+          desc: tr('摸摸头计数触达 777 次幸运星光里程碑', 'Hit the lucky 777 headpat milestone'),
+        };
+    notifyUnlockedAchievements([sample]);
+  }
+
+  window.__onAchievementsUnlocked = function(list) {
+    notifyUnlockedAchievements(list);
+  };
+
+  const _AFFECTION_TIERS = [
+    {
+      level: 1, min: 0, next: 20, icon: '🐾', badgeCls: 'purple',
+      name: '炸毛警惕期', nameEn: 'Spiky Guard', shortName: '炸毛', shortNameEn: 'Spiky',
+      pops: ['喂！别乱碰！', '哈气预警！', '手拿开啦！', '丸子头禁止！', '哼！(｀ε´)', '才不给摸！'],
+      popsEn: ['Hey! Hands off!', 'Hiss warning!', 'No poking!', 'Buns off-limits!', 'Hmph! (｀ε´)', 'Not allowed!'],
+      quotes: [
+        '喂！谁准你随便按本喵丸子头的啦！我可是正经桌面工具箱设计师，不是给你揉着玩的！',
+        '哈——别以为把界面做这么好看就可以趁机揩油，快回去检查你的插件更新啦！',
+        '呆毛都要被你戳歪成感叹号了！才刚认识就动手动脚的，哼！',
+        '别一直盯着本喵的粉金异色瞳看啦！再按下去我要把你的控制台字体改成荧光粉哦——开玩笑的！',
+        '手劲这么大干嘛呀！本喵的猫耳又不是机械键盘轴体！(｀・ω・´)',
+        '哼，才不是因为想被你夸才把每个圆角和阴影都调得这么顺眼的呢……勉为其难给你用吧喵！',
+        '工具箱里的黑框闪窗和乱码都被一爪子拍扁了，没出故障就别老戳我啦！',
+        '记、记住哦，只准轻点这一下！绝对没有下一次了喵！',
+      ],
+      quotesEn: [
+        'Hey! Who gave you permission to squish my twin buns?! I am a serious UI designer, not a stress ball!',
+        'Just because I polished this desktop UI does not mean you get free headpats—go check your plugins!',
+        'You are bending my ahoge into an exclamation mark! We barely met, hmph!',
+        'Stop staring at my pink-and-gold eyes! Keep poking and I will turn your console neon pink—kidding!',
+        'Easy on the clicks! Cat ears are NOT mechanical keyboard switches! (｀・ω・´)',
+        'I-it is not like I tuned every shadow and border radius just to impress you... fine, enjoy it!',
+        'No flashing console windows, no garbled logs—everything is smooth, so stop poking me!',
+        'R-remember, just this one gentle pat! Definitely no next time!',
+      ],
+    },
+    {
+      level: 2, min: 20, next: 100, icon: '💗', badgeCls: 'info',
+      name: '嘴硬心软期', nameEn: 'Softening Up', shortName: '心软', shortNameEn: 'Soft',
+      pops: ['呼噜…才没有！', '耳朵热热的…', '哼、勉强准你！', '噗叽~ 🐾', '别告诉别人！', '小鱼干呢？'],
+      popsEn: ['Purr... nope!', 'Warm ears...', 'Fine, once!', 'Squish~ 🐾', 'Keep it secret!', 'Fish snacks?'],
+      quotes: [
+        '呼噜呼噜……手、手感还不错？才没有在享受摸摸头呢！只是风吹得耳朵痒而已！',
+        '耳朵热热的才不是害羞，是刚刚帮你检查更新 CPU 温度升高了而已！(///>_<///)',
+        '喂！别一直按本喵的丸子头啦！记得定期点「一键体检」，不然我会担心的……才怪！',
+        '小气鬼，每次只捏不给小鱼干……算了，看在你这么喜欢这个音效的份上，原谅你一次喵~',
+        '喵呜？！刚才那声「叮铃铃」是每 5 下的专属星光奖励，才不是本喵忍不住唱出来的！',
+        '悄悄告诉你，左下角那个迷你小头像其实也能捏哦——什么，你早就发现啦？！',
+        '噗叽噗叽……你把本喵当成解压软糖团子在捏吗？！好啦好啦，软就软一点嘛……',
+        '其实你手掌暖暖的……咳咳！我说的是电脑散热风暖暖的！不许乱听！',
+      ],
+      quotesEn: [
+        'Purr... w-wait, I am NOT enjoying this! My ears just happened to itch!',
+        'My ears are warm because of CPU thermals, NOT because I am blushing! (///>_<///)',
+        'Hey, quit squishing my hair! Remember to run Health Check regularly... not that I worry or anything!',
+        'All these headpats and still no fish snacks... fine, since you love the squish SFX, I will forgive you~',
+        'Meow?! That sparkly chime every 5th pat is a built-in feature—I definitely did not hum it!',
+        'Psst—you can pat the mini avatar in the bottom-left corner too. Wait, you already found out?!',
+        'Squish squish... are you treating me like a mochi stress toy?! Okay, maybe a tiny bit squishy...',
+        'Your clicks feel weirdly cozy... ahem, I meant the fan airflow! Stop smirking!',
+      ],
+    },
+    {
+      level: 3, min: 100, next: 500, icon: '✨', badgeCls: 'ok',
+      name: '贴贴熟悉期', nameEn: 'Cozy Buddy', shortName: '贴贴', shortNameEn: 'Cozy',
+      pops: ['喵呜~ ✦', '顺毛舒服~', '今天全绿 ✔', '星光掉落 ✧', '功德 +1 喵', '再来一下~'],
+      popsEn: ['Meow~ ✦', 'Nice pats~', 'All green ✔', 'Starlight ✧', 'Luck +1!', 'One more~'],
+      quotes: [
+        '异色瞳盯——左眼粉红盯 Cookie，右眼琥珀金盯插件兼容，敢出故障基米奈第一个抓出来！',
+        '今天也零黑窗、零乱码、零报错！夸我两句又不会掉块肉，顺便再顺顺毛吧喵~',
+        '工具箱负责帮主人干重活，基米奈负责把界面打扮得漂漂亮亮，配合得超默契对吧！',
+        '如果哪天 DSH 更新闹脾气，别慌，点一下「一键全量更新」，基米奈罩着你喵！',
+        '是不是偷偷把基米奈当成桌面解压小团子在敲呀？好运 +100、顺心 +999！',
+        '怎么又在狂点头像不干活呀？不过看在今天工具箱全绿的份上，允许你多贴贴三下~',
+        '今天的每日签到领签运了吗？顺手摸完本喵再去干活，效率翻倍哦 ✨',
+        '异色瞳猫娘的祝福已送达：愿你的插件永远绿灯，会话永远不炸，灵感永远不断电 ✦',
+      ],
+      quotesEn: [
+        'Pink eye watches auth cookies, amber eye guards plugin compatibility—nothing sneaks past Jiminai!',
+        'Zero flashing terminals, zero garbled logs! A quick compliment and a headpat would not hurt~',
+        'The toolbox handles the heavy lifting while Jiminai keeps the UI sparkling—dream team, right?',
+        'If a DSH update ever gets cranky, just hit Update All—Jiminai has got you covered!',
+        'Using Jiminai as a desktop lucky charm? Granted: +100 luck and +999 clean builds!',
+        'Clicking my avatar instead of working again? Fine—since the dashboard is all green, three extra pats~',
+        'Did you draw today\'s daily fortune yet? Grab a fortune and a headpat for double productivity ✨',
+        'Blessing delivered: may your plugins stay green, sessions stay intact, and ideas never run dry ✦',
+      ],
+    },
+    {
+      level: 4, min: 500, next: 1000, icon: '🌟', badgeCls: 'warn',
+      name: '深度粘人期', nameEn: 'Clingy Kitty', shortName: '粘人', shortNameEn: 'Clingy',
+      pops: ['飞机耳预警！', '呆毛给你按~', '呼噜呼噜 ♥', '蹭蹭手心~', '好喜欢你…', '软糖手感~'],
+      popsEn: ['Airplane ears!', 'Boop ahoge~', 'Purr purr ♥', 'Nuzzle~', 'Super comfy...', 'Mochi squish~'],
+      quotes: [
+        '呼……再按下去本喵的猫耳都要贴成飞机耳啦！手劲轻一点点，往耳根后面揉好不好嘛……',
+        '被摸这么多次，本喵的毛都要被你顺出高光了啦！亮晶晶的像发饰上的四角星一样~',
+        '呜喵……才、才不是困了！只是被摸头摸得太舒服，差点把尾巴摇成螺旋桨而已！',
+        '其实每一下摸头只占硬盘里一个小小的数字，所以……想摸多少次都没关系哦（小声）',
+        '呆毛都被你按成专属形状了啦！以后只准给你一个人按！',
+        '每次打开工具箱看到右下角跳成就、左下角被你捏两下，基米奈就觉得当桌面猫猫超幸福~',
+        '累了的话就靠在椅子上歇一会儿吧，更新和体检这些杂活全交给本喵盯着！',
+        '哼哼，距离 1000 次满级灵魂伴侣越来越近啦——本喵已经偷偷在准备星冠贺礼咯 ✨',
+      ],
+      quotesEn: [
+        'Purr... any more and my ears will fold into airplane mode! Gentler behind the ears, please...',
+        'After this many headpats, my coat is practically glowing like my star hairpins~',
+        'Mew... I am NOT sleepy! It is just so cozy I almost started wagging my tail like a propeller!',
+        'Each headpat is literally just one tiny integer on disk, so... pat as much as you want (whisper).',
+        'My ahoge has memorized your clicking rhythm! Nobody else is allowed to boop it!',
+        'Seeing achievement cards slide in while you squish my corner icon makes desktop life wonderful~',
+        'Take a breather if you are tired—leave updates, checks, and cleanup duties to me!',
+        'Getting closer to 1,000 headpats—I am already polishing the crown celebration ✨',
+      ],
+    },
+    {
+      level: 5, min: 1000, next: null, icon: '👑', badgeCls: 'warn',
+      name: '灵魂伴侣期', nameEn: 'Soulmate Tier', shortName: '伴侣', shortNameEn: 'Max',
+      pops: ['最喜欢你 ♥', '星冠闪闪 👑', '永远贴贴 ✦', '呼噜满级~', '专属小猫娘', '♥ 满糖 ♥'],
+      popsEn: ['Favorite human ♥', 'Crown gleam 👑', 'Forever cozy ✦', 'Max purr~', 'Desktop buddy', '♥ 100% ♥'],
+      quotes: [
+        '不管是第 1 次还是第 1000 次，只要点开这枚专属印记，基米奈都会在这里等你哦 ♥',
+        '才不是什么冷冰冰的桌面程序呢——被你亲手养到满级，我现在是专属异色瞳小猫娘啦！',
+        '全 5 档性格都为你解锁啦！想怀念当初炸毛的本喵，随时可以用下面的挡位切回去重温哦~',
+        '今天、明天、以后每一个节日和版本升级，基米奈都想在桌面角落一直陪着你走下去 ✦',
+        '呜呼呼~ 已经完全戒不掉摸摸头了啦，伸手过来，本喵自己把小脑袋凑上去蹭蹭 ♥',
+        '全世界最懂你工具箱脾气的小猫娘认证：只要有基米奈在，你的开发环境永远暖洋洋的！',
+        '满级特权生效中：每次摸头附带双倍治愈呼噜声 + 无限量粉金星光，随时来充电吧 ✨',
+        '谢谢你把基米奈的印记留在桌面上，能被这样认真宠爱着，本喵超、超幸福的喵 ♥',
+      ],
+      quotesEn: [
+        'Whether it is pat #1 or #1,000, whenever you open this signature card, Jiminai will be right here ♥',
+        'Not just a cold utility anymore—raised all the way to Max Tier, I am your dedicated desktop kitty!',
+        'All 5 personality tiers are unlocked! Use the switcher below anytime to revisit spiky Lv.1~',
+        'Through every holiday and every release ahead, Jiminai will cheer you on from the corner ✦',
+        'Hehe~ completely hooked on headpats now—leaning right into your cursor for a nuzzle ♥',
+        'Officially certified desktop companion: with Jiminai around, your workspace stays warm and green!',
+        'Max Tier perk active: double soothing purrs + infinite pink-and-gold starlight on every pat ✨',
+        'Thank you for keeping Jiminai on your desktop—being cared for like this makes me super happy ♥',
+      ],
+    },
+  ];
+
+  function _getNaturalTier(pats) {
+    let cur = _AFFECTION_TIERS[0];
+    for (const t of _AFFECTION_TIERS) {
+      if (pats >= t.min) cur = t;
+    }
+    return cur;
+  }
+
+  function _getMaxPats() {
+    const stMax = (_funState && _funState.stats && _funState.stats.maxPats) || 0;
+    return Math.max(stMax, _jiminaiPats);
+  }
+
+  function _getAffectionOverride() {
+    const ov = (_funState && _funState.stats && _funState.stats.affectionOverride) || 0;
+    return (_getMaxPats() >= 1000 && ov >= 1 && ov <= 5) ? ov : 0;
+  }
+
+  function _getActiveTier(pats) {
+    const ov = _getAffectionOverride();
+    if (ov >= 1 && ov <= 5) return _AFFECTION_TIERS[ov - 1];
+    return _getNaturalTier(pats);
+  }
+
+  function _tierName(t) { return isEn() ? (t.nameEn || t.name) : t.name; }
+  function _tierShort(t) { return isEn() ? (t.shortNameEn || t.shortName) : t.shortName; }
+
+  function _pickJiminaiPop(pats) {
+    const t = _getActiveTier(pats);
+    const arr = isEn()
+      ? ((t && t.popsEn && t.popsEn.length) ? t.popsEn : ['Meow~ ✦'])
+      : ((t && t.pops && t.pops.length) ? t.pops : _jiminaiPops);
+    return arr[pats % arr.length];
+  }
+
+  function _pickJiminaiLine(pats) {
+    const msMap = _jiminaiMilestones[state.lang] || _jiminaiMilestones['zh-CN'];
+    if (msMap[pats]) return msMap[pats];
+    if (pats >= 100 && pats % 100 === 0) {
+      return isEn()
+        ? `🎊 ${pats} headpats reached! Jiminai's coat is shining bright — cue the starlight shower ✦`
+        : `🎊 整整 ${pats} 次摸摸头纪念！基米奈的毛被顺得闪闪发光啦，奖励一阵星光雨 ✦`;
+    }
+    const activeFests = (_funState && _funState.activeFestivals) || [];
+    if (activeFests.length && (pats === 0 || pats % 4 === 0)) {
+      const allFestQuotes = activeFests.flatMap(f => f.quotes || []);
+      if (allFestQuotes.length) {
+        return allFestQuotes[Math.floor(pats / 4) % allFestQuotes.length];
+      }
+    }
+    const tier = _getActiveTier(pats);
+    const qArr = isEn() ? (tier && tier.quotesEn) : (tier && tier.quotes);
+    if (qArr && qArr.length) {
+      return qArr[pats % qArr.length];
+    }
+    return _jiminaiLines[pats % _jiminaiLines.length];
+  }
+
+  function _renderAffectionHtml() {
+    const nat = _getNaturalTier(_jiminaiPats);
+    const active = _getActiveTier(_jiminaiPats);
+    const maxP = _getMaxPats();
+    const ov = _getAffectionOverride();
+    const allUnlocked = maxP >= 1000;
+
+    let pct = 100;
+    let progText = tr('👑 满级满好感！', '👑 Max Affection!');
+    if (nat.next !== null) {
+      const span = Math.max(1, nat.next - nat.min);
+      pct = Math.max(0, Math.min(100, Math.round(((_jiminaiPats - nat.min) / span) * 100)));
+      const need = Math.max(0, nat.next - _jiminaiPats);
+      const nxtTier = _AFFECTION_TIERS[nat.level];
+      progText = isEn()
+        ? `${need} more to Lv.${nxtTier.level} ${_tierShort(nxtTier)}`
+        : `距 Lv.${nxtTier.level} ${_tierShort(nxtTier)} 还差 ${need} 次`;
+    }
+
+    const modeHint = ov > 0
+      ? `<span class="badge purple">${tr('体验中：', 'Active: ')}Lv.${active.level} ${_tierShort(active)}</span>`
+      : '';
+    let switcherHtml = '';
+    if (allUnlocked) {
+      const btns = [
+        `<button class="pill-btn ${ov === 0 ? 'active' : ''}" onclick="switchAffectionTier(0)">${tr('自动', 'Auto')}</button>`,
+        ..._AFFECTION_TIERS.map(t =>
+          `<button class="pill-btn ${ov === t.level ? 'active' : ''}" onclick="switchAffectionTier(${t.level})">${t.icon} Lv.${t.level} ${_tierShort(t)}</button>`
+        ),
+      ].join('');
+      switcherHtml = `
+        <div class="affection-switcher">
+          <span style="font-size:11px;color:var(--text-muted);margin-right:2px">${tr('🎭 挡位切换：', '🎭 Personality:')}</span>
+          ${btns}
+        </div>
+      `;
+    } else {
+      switcherHtml = `<div class="affection-lock-hint">${
+        isEn()
+          ? `🔒 Reach 1,000 lifetime headpats to unlock free tier switching (${maxP}/1000)`
+          : `🔒 历史最高摸头达 1000 次解锁「全 5 档性格自由切换」（当前最高 ${maxP}/1000）`
+      }</div>`;
+    }
+
+    return `
+      <div class="affection-top">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+          <span class="badge ${active.badgeCls}">${active.icon} Lv.${active.level} ${_tierName(active)}</span>
+          ${modeHint}
+        </div>
+        <span style="color:var(--text-muted);font-family:var(--mono);font-size:11.2px">${escapeHtml(progText)}</span>
+      </div>
+      <div class="affection-bar-track"><div class="affection-bar-fill" style="width:${pct}%"></div></div>
+      ${switcherHtml}
+    `;
+  }
+
+  function _refreshAffectionPanelInModal() {
+    const panel = document.getElementById('jiminaiAffectionPanel');
+    if (panel) panel.innerHTML = _renderAffectionHtml();
+  }
+
+  async function switchAffectionTier(tier) {
+    try {
+      const res = await apiCall('set_affection_tier', tier);
+      if (!res || !res.ok) {
+        showToast((res && res.msg) || '切换失败', 'warn');
+        return;
+      }
+      if (res.fun) { _funState = res.fun; _updateFunIndicator(); }
+      _refreshAffectionPanelInModal();
+      const q = document.getElementById('jiminaiQuoteBox');
+      const active = _getActiveTier(_jiminaiPats);
+      if (q) q.textContent = _pickJiminaiLine(_jiminaiPats);
+      playCatReleaseSound(tier === 0 ? 1 : 5);
+      showToast(tier === 0 ? '已恢复为「跟随当前摸头次数自动变化」' : `已切换至 ${active.icon} Lv.${active.level} ${active.name} 语气~`, 'ok');
+      if (res.newlyUnlocked) notifyUnlockedAchievements(res.newlyUnlocked);
+    } catch (e) {
+      showToast('切换失败：' + e.message, 'err');
+    }
+  }
+
+  function _spawnMilestoneBurst() {
+    const cx = window.innerWidth / 2;
+    const cy = window.innerHeight / 2 - 40;
+    for (let k = 0; k < 3; k++) {
+      setTimeout(() => {
+        spawnPatParticles(cx + (k - 1) * 90, cy + (k % 2 ? -20 : 15), 8);
+      }, k * 110);
+    }
+  }
+
+  function triggerJiminaiPat(showBubbleOnly = false) {
+    const prevTier = _getNaturalTier(_jiminaiPats);
+    _jiminaiPats++;
+    if (_funState && _funState.stats) {
+      _funState.stats.maxPats = Math.max(_funState.stats.maxPats || 0, _jiminaiPats);
+    }
+    const newTier = _getNaturalTier(_jiminaiPats);
+    const tierUp = newTier.level > prevTier.level;
+    const msMap = _jiminaiMilestones[state.lang] || _jiminaiMilestones['zh-CN'];
+    const isMilestone = tierUp || Boolean(msMap[_jiminaiPats]) || (_jiminaiPats >= 100 && _jiminaiPats % 100 === 0);
+    playCatReleaseSound(isMilestone ? 5 : _jiminaiPats);
+    if (isMilestone) _spawnMilestoneBurst();
+
+    const cnt = document.getElementById('patCnt');
+    const q = document.getElementById('jiminaiQuoteBox');
+    const tierQuotes = isEn() ? newTier.quotesEn : newTier.quotes;
+    const nextLine = tierUp
+      ? (isEn()
+          ? `${newTier.icon} Affection reached [Lv.${newTier.level} ${_tierName(newTier)}]! ${tierQuotes[0]}`
+          : `${newTier.icon} 好感度升级到【Lv.${newTier.level} ${_tierName(newTier)}】啦！${tierQuotes[0]}`)
+      : _pickJiminaiLine(_jiminaiPats);
+    if (cnt) cnt.textContent = String(_jiminaiPats);
+    if (q) q.textContent = nextLine;
+    _refreshAffectionPanelInModal();
+
+    if (tierUp) {
+      showToast(`${newTier.icon} 好感度升级！基米奈进入「Lv.${newTier.level} ${newTier.name}」✦`, 'ach');
+    } else if (showBubbleOnly) {
+      const tip = isMilestone
+        ? `🎉 里程碑 ${_jiminaiPats} 次达成！快点开基米奈印记看祝福 ✦`
+        : (_pickJiminaiPop(_jiminaiPats) + `（已摸头 ${_jiminaiPats} 次）`);
+      showToast(tip, 'ok');
+    }
+
+    if (!showBubbleOnly) {
+      const pop = document.getElementById('jiminaiPopBubble');
+      if (pop) {
+        pop.textContent = tierUp
+          ? `${newTier.icon} 升级 Lv.${newTier.level}！`
+          : (isMilestone ? `🎉 ${_jiminaiPats} 次达成！✦` : _pickJiminaiPop(_jiminaiPats));
+        pop.classList.add('show');
+        if (_jiminaiBubbleTimer) clearTimeout(_jiminaiBubbleTimer);
+        _jiminaiBubbleTimer = setTimeout(() => pop.classList.remove('show'), isMilestone ? 2200 : 1400);
+      }
+    }
+
+    apiCall('record_pat', !_patSoundOn).then(res => {
+      if (res && typeof res.count === 'number') {
+        _jiminaiPats = res.count;
+        const c = document.getElementById('patCnt');
+        if (c) c.textContent = String(_jiminaiPats);
+        _refreshAffectionPanelInModal();
+      }
+      if (res && res.newlyUnlocked) notifyUnlockedAchievements(res.newlyUnlocked);
+    }).catch(() => {});
+  }
+
+  async function begReducePats(delta) {
+    playCatPressSound();
+    try {
+      const res = await apiCall('beg_reduce_pats', delta);
+      if (!res || !res.ok) {
+        showToast((res && res.msg) || '乞求失败', 'err');
+        return;
+      }
+      _jiminaiPats = res.count;
+      if (res.fun) { _funState = res.fun; _updateFunIndicator(); }
+      const cnt = document.getElementById('patCnt');
+      const q = document.getElementById('jiminaiQuoteBox');
+      const pop = document.getElementById('jiminaiPopBubble');
+      if (cnt) cnt.textContent = String(_jiminaiPats);
+      if (q && res.reply) q.textContent = res.reply;
+      _refreshAffectionPanelInModal();
+      if (pop) {
+        pop.textContent = res.deducted > 0 ? `🥺 偷偷减了 ${res.deducted} 下~` : '已经是 0 啦！';
+        pop.classList.add('show');
+        if (_jiminaiBubbleTimer) clearTimeout(_jiminaiBubbleTimer);
+        _jiminaiBubbleTimer = setTimeout(() => pop.classList.remove('show'), 1800);
+      }
+      if (res.newlyUnlocked) notifyUnlockedAchievements(res.newlyUnlocked);
+    } catch (e) {
+      showToast('操作失败：' + e.message, 'err');
+    }
+  }
+
+  async function onClickResetPats(btn) {
+    if (!_resetConfirmArmed) {
+      _resetConfirmArmed = true;
+      btn.textContent = '再点确认归零';
+      btn.classList.add('btn-danger');
+      setTimeout(() => {
+        if (_resetConfirmArmed) {
+          _resetConfirmArmed = false;
+          if (btn && btn.isConnected) {
+            btn.textContent = '↺ 重置归零';
+            btn.classList.remove('btn-danger');
+          }
+        }
+      }, 3200);
+      return;
+    }
+    _resetConfirmArmed = false;
+    btn.textContent = '↺ 重置归零';
+    btn.classList.remove('btn-danger');
+    try {
+      const res = await apiCall('reset_pats');
+      if (!res || !res.ok) {
+        showToast((res && res.msg) || '重置失败', 'err');
+        return;
+      }
+      _jiminaiPats = 0;
+      if (res.fun) { _funState = res.fun; _updateFunIndicator(); }
+      const cnt = document.getElementById('patCnt');
+      const q = document.getElementById('jiminaiQuoteBox');
+      const pop = document.getElementById('jiminaiPopBubble');
+      if (cnt) cnt.textContent = '0';
+      if (q && res.reply) q.textContent = res.reply;
+      _refreshAffectionPanelInModal();
+      if (pop) {
+        pop.textContent = '🔄 时光倒流~';
+        pop.classList.add('show');
+        if (_jiminaiBubbleTimer) clearTimeout(_jiminaiBubbleTimer);
+        _jiminaiBubbleTimer = setTimeout(() => pop.classList.remove('show'), 1800);
+      }
+      playCatReleaseSound(1);
+      if (res.newlyUnlocked) notifyUnlockedAchievements(res.newlyUnlocked);
+    } catch (e) {
+      showToast('重置失败：' + e.message, 'err');
+    }
+  }
+
+  function openJiminaiEgg() {
+    _resetConfirmArmed = false;
+    const box = document.getElementById('modalBox');
+    box.className = 'modal';
+    document.getElementById('modalCloseBtn').style.display = '';
+    document.getElementById('modalTitle').textContent = tr('✦ 基米奈的专属印记', '✦ Jiminai\'s Signature');
+    const line = _pickJiminaiLine(_jiminaiPats);
+    const avaUrl = (state.data && state.data.jiminaiAvatarUrl) || '';
+    const activeFests = (_funState && _funState.activeFestivals) || [];
+    const festBadge = activeFests.length
+      ? `<span class="badge warn">${escapeHtml(activeFests[0].icon + ' ' + activeFests[0].name + tr('限定', ' Special'))}</span>`
+      : '';
+    document.getElementById('modalBody').innerHTML = `
+      <div class="jiminai-card-hero">
+        <div class="jiminai-ava-stage" id="jiminaiModalStage" title="${tr('按住或点击头像直接摸摸头', 'Click or hold avatar to headpat')}">
+          <div class="jiminai-ava-glow"></div>
+          <div class="jiminai-pop-bubble" id="jiminaiPopBubble">${tr('喵呜~ ✦', 'Meow~ ✦')}</div>
+          <img class="jiminai-ava-img" id="jiminaiModalImg" src="${avaUrl}" alt="Jiminai" />
+        </div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:15.5px;font-weight:700;color:var(--text-strong)">${tr('DSH 工具箱 · 现代桌面版', 'DSH Toolbox · Desktop Edition')}</div>
+          <div style="font-size:12.2px;color:var(--text-muted);margin-top:3px">${tr('由 <strong>基米奈</strong> 设计与打造 · 2026.12', 'Crafted by <strong>Jiminai</strong> · 2026.12')}</div>
+          <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">
+            <span class="badge purple">${tr('异色瞳猫娘认证', 'Heterochromia Mascot')}</span>
+            <span class="badge ok">${tr('双语 · 双主题 · 自动审查', 'Bilingual · Dual Theme · Audit')}</span>
+            ${festBadge}
+          </div>
+          <div class="jiminai-hint">
+            <span>${tr('👆 按住或点头像直接摸摸头', '👆 Click or hold avatar to headpat')}</span>
+            <span class="mono">${tr('已摸', 'Pats:')} <strong id="patCnt">${_jiminaiPats}</strong>${tr(' 次', '')}</span>
+          </div>
+        </div>
+      </div>
+      <div class="affection-panel" id="jiminaiAffectionPanel">${_renderAffectionHtml()}</div>
+      <div class="jiminai-quote" id="jiminaiQuoteBox">${escapeHtml(line)}</div>
+      <div class="jiminai-pat-tools">
+        <span class="jiminai-pat-tools-label">${tr('按超里程碑了？可以撒娇求猫猫往回调~', 'Overshot a milestone? Ask Jiminai to dial it back~')}</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn btn-xs" onclick="begReducePats(1)">${tr('🥺 乞求 -1', '🥺 Plead -1')}</button>
+          <button class="btn btn-xs" onclick="begReducePats(10)">${tr('🙏 乞求 -10', '🙏 Plead -10')}</button>
+          <button class="btn btn-xs" onclick="onClickResetPats(this)">${tr('↺ 重置归零', '↺ Reset to 0')}</button>
+        </div>
+      </div>
+    `;
+    document.getElementById('modalFoot').innerHTML = `
+      <button class="btn btn-sm" id="btnPatSound" onclick="togglePatSound()">${_patSoundOn ? tr('🔊 音效开', '🔊 SFX On') : tr('🔇 已静音', '🔇 Muted')}</button>
+      <button class="btn btn-soft btn-sm" onclick="openFunCenterModal('ach')" style="margin-right:auto">${tr('🏆 成就与签到', '🏆 Achievements')}</button>
+      <button class="btn btn-primary" onclick="closeModal()">${tr('知道啦', 'Got it')}</button>
+    `;
+    document.getElementById('modalBackdrop').classList.add('show');
+
+    const stage = document.getElementById('jiminaiModalStage');
+    const img = document.getElementById('jiminaiModalImg');
+    bindSquishPet(stage, img, () => triggerJiminaiPat(false));
+
+    apiCall('record_fun_event', 'egg_modal').then(res => {
+      if (res && res.fun) {
+        _funState = res.fun;
+        _updateFunIndicator();
+        _refreshAffectionPanelInModal();
+      }
+      if (res && res.newlyUnlocked) notifyUnlockedAchievements(res.newlyUnlocked);
+    }).catch(() => {});
+  }
+
+  async function doDailyCheckin() {
+    try {
+      const res = await apiCall('daily_checkin');
+      if (!res || !res.ok) {
+        showToast((res && res.msg) || '签到失败', 'err');
+        return;
+      }
+      if (res.fun) { _funState = res.fun; _updateFunIndicator(); }
+      if (res.alreadyChecked) {
+        showToast('今天已经签过到啦，明天再来找猫猫领签运哦~', 'ok');
+      } else {
+        playCatReleaseSound(5);
+        _spawnMilestoneBurst();
+        showToast(`📅 签到成功！今日运势：${res.fortune.grade} ✦`, 'ach');
+      }
+      if (res.newlyUnlocked) notifyUnlockedAchievements(res.newlyUnlocked);
+      renderFunCenterContent();
+    } catch (e) {
+      showToast('签到失败：' + e.message, 'err');
+    }
+  }
+
+  function switchFunTab(tab) {
+    _funModalTab = tab;
+    renderFunCenterContent();
+  }
+
+  function switchFunCat(cat) {
+    _funAchCat = cat;
+    renderFunCenterContent();
+  }
+
+  function renderFunCenterContent() {
+    const f = _funState;
+    if (!f) return;
+    const st = f.stats || {};
+    const pct = f.totalCount ? Math.round((f.unlockedCount / f.totalCount) * 100) : 0;
+    const activeFests = f.activeFestivals || [];
+    const festHeader = activeFests.length
+      ? activeFests.map(x => `<span class="badge warn">${escapeHtml(x.icon + tr(' 今日节日：', ' Today: ') + x.name)}</span>`).join(' ')
+      : `<span class="badge neutral">${tr('今日非节日 · 静候下一个彩蛋', 'No holiday today · Stay tuned')}</span>`;
+
+    const checkinBtn = f.checkedInToday
+      ? `<button class="btn btn-sm" disabled>${isEn() ? `✔ Checked in (${f.checkinStreak}d streak)` : `✔ 今日已签到（连续 ${f.checkinStreak} 天）`}</button>`
+      : `<button class="btn btn-primary btn-sm" onclick="doDailyCheckin()">${tr('📅 今日签到领签运', '📅 Daily Check-In')}</button>`;
+
+    const fort = f.fortune || {};
+    let tabBody = '';
+    if (_funModalTab === 'ach') {
+      const cats = [
+        ['all', `${tr('全部', 'All')} (${f.unlockedCount}/${f.totalCount})`],
+        ['start', tr('初遇签到', 'Journey')],
+        ['ops', tr('运维实干', 'Maintenance')],
+        ['pat', tr('撸猫印记', 'Headpats')],
+        ['secret', tr('彩蛋隐藏', 'Secrets')],
+      ];
+      const pills = cats.map(([k, lbl]) =>
+        `<button class="pill-btn ${_funAchCat === k ? 'active' : ''}" onclick="switchFunCat('${k}')">${lbl}</button>`
+      ).join('');
+      const list = (f.achievements || []).filter(a => _funAchCat === 'all' || a.cat === _funAchCat);
+      const cards = list.map(a => `
+        <div class="ach-card ${a.unlocked ? 'unlocked' : ''}">
+          <div class="ach-ico">${a.unlocked ? escapeHtml(a.icon) : '🔒'}</div>
+          <div style="flex:1;min-width:0">
+            <div class="ach-name">
+              <span>${escapeHtml(a.name)}</span>
+              ${a.unlocked ? `<span class="badge ok">${tr('已解锁', 'Unlocked')}</span>` : (a.hidden ? `<span class="badge purple">${tr('隐藏', 'Hidden')}</span>` : `<span class="badge neutral">${tr('未解锁', 'Locked')}</span>`)}
+            </div>
+            <div class="ach-desc">${escapeHtml(a.desc)}</div>
+            ${a.unlockedAt ? `<div class="ach-time">${tr('达成于 ', 'Unlocked ')}${escapeHtml(a.unlockedAt)}</div>` : ''}
+          </div>
+        </div>
+      `).join('');
+      tabBody = `
+        <div class="filter-pills" style="margin-top:12px">${pills}</div>
+        <div class="ach-grid">${cards}</div>
+      `;
+    } else {
+      const fcards = (f.festivals || []).map(item => `
+        <div class="fest-card ${item.isToday ? 'today' : (item.collected ? 'collected' : '')}">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+            <strong style="font-size:13px;color:var(--text-strong)">${escapeHtml(item.icon + ' ' + item.name)}</strong>
+            ${item.isToday
+              ? `<span class="badge warn">${tr('今日限定 ✦', 'Active Today ✦')}</span>`
+              : (item.collected ? `<span class="badge purple">${tr('已点亮', 'Collected')}</span>` : `<span class="badge neutral">${escapeHtml(item.dateHint)}</span>`)}
+          </div>
+          <div style="font-size:11.2px;color:var(--text-muted);margin-top:3px">${tr('日期：', 'Date: ')}${escapeHtml(item.dateHint)}</div>
+          ${item.collected && item.quotes && item.quotes.length
+            ? `<div class="fest-quote">${escapeHtml(item.quotes[0])}</div>`
+            : `<div style="font-size:11.3px;color:var(--text-faint);margin-top:5px">${tr('在该节日当天打开工具箱即可自动点亮专属彩蛋与台词~', 'Open DSH Toolbox on this holiday to automatically collect its special quote~')}</div>`}
+        </div>
+      `).join('');
+      tabBody = `
+        <div style="font-size:12px;color:var(--text-muted);margin-top:12px">
+          ${isEn()
+            ? `Includes <strong>${f.festivalsTotal}</strong> international holidays (<strong>${f.festivalsCollected}</strong> collected). Open the app on a holiday to unlock exclusive greetings!`
+            : `已覆盖全年 <strong>${f.festivalsTotal}</strong> 个公历与农历传统节日（已点亮 <strong>${f.festivalsCollected}</strong> 个），每逢节日打开工具箱或摸基米奈都会触发限定祝福！`}
+        </div>
+        <div class="fest-grid">${fcards}</div>
+      `;
+    }
+
+    document.getElementById('modalBody').innerHTML = `
+      <div class="fun-hero">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <strong style="font-size:15px;color:var(--text-strong)">${
+              isEn()
+                ? `Check-Ins: ${f.checkinTotal}d · Progress: ${f.unlockedCount}/${f.totalCount} (${pct}%)`
+                : `累计签到 ${f.checkinTotal} 天 · 成就进度 ${f.unlockedCount}/${f.totalCount} (${pct}%)`
+            }</strong>
+            ${festHeader}
+          </div>
+          <div style="font-size:11.8px;color:var(--text-muted);margin-top:4px">
+            ${isEn()
+              ? `Today: ${escapeHtml(f.today)} · First Launch: ${escapeHtml((st.firstOpenIso || '').slice(0, 10) || f.today)}`
+              : `今天是 ${escapeHtml(f.today)} · 首次相遇：${escapeHtml((st.firstOpenIso || '').slice(0, 10) || f.today)}`}
+          </div>
+        </div>
+        ${checkinBtn}
+      </div>
+      <div class="fun-fortune">
+        <span class="badge warn">${tr('今日猫猫签运 · ', 'Daily Fortune · ')}${escapeHtml(fort.grade || '')}</span>
+        <span>${escapeHtml(fort.text || '')}</span>
+      </div>
+      <div class="fun-stats-grid">
+        <div class="fun-stat-pill"><div class="fun-stat-val">${st.openCount || 0}</div><div class="fun-stat-lbl">${tr('累计启动', 'Launches')}</div></div>
+        <div class="fun-stat-pill"><div class="fun-stat-val">${st.taskOk || 0}</div><div class="fun-stat-lbl">${tr('任务成功', 'Tasks OK')}</div></div>
+        <div class="fun-stat-pill"><div class="fun-stat-val">${st.taskErr || 0}</div><div class="fun-stat-lbl">${tr('报错纪念', 'Errors')}</div></div>
+        <div class="fun-stat-pill"><div class="fun-stat-val">${st.maxPats || 0}</div><div class="fun-stat-lbl">${tr('最高摸头', 'Max Pats')}</div></div>
+      </div>
+      <div class="filter-pills" style="margin-top:12px">
+        <button class="pill-btn ${_funModalTab === 'ach' ? 'active' : ''}" onclick="switchFunTab('ach')">🏆 ${tr('成就列表', 'Achievements')} (${f.unlockedCount}/${f.totalCount})</button>
+        <button class="pill-btn ${_funModalTab === 'fest' ? 'active' : ''}" onclick="switchFunTab('fest')">🎊 ${tr('全年节日图鉴', 'Holidays')} (${f.festivalsCollected}/${f.festivalsTotal})</button>
+      </div>
+      ${tabBody}
+    `;
+  }
+
+  async function openFunCenterModal(tab = 'ach') {
+    _funModalTab = tab;
+    const box = document.getElementById('modalBox');
+    box.className = 'modal wide';
+    document.getElementById('modalCloseBtn').style.display = '';
+    document.getElementById('modalTitle').textContent = tr('🏆 成就馆 · 每日签到与全年节日彩蛋', '🏆 Achievements · Daily Check-In & Holidays');
+    document.getElementById('modalBody').innerHTML = `<div class="empty-tip">${tr('正在读取成就档案...', 'Loading achievements...')}</div>`;
+    document.getElementById('modalFoot').innerHTML = `
+      <button class="btn btn-soft btn-sm" onclick="openJiminaiEgg()">${tr('🐾 去摸基米奈', '🐾 Pat Jiminai')}</button>
+      <button class="btn btn-sm" onclick="previewAchPopup()" style="margin-right:auto">${tr('✨ 预览弹窗', '✨ Preview Popup')}</button>
+      <button class="btn btn-primary" onclick="closeModal()">${tr('关闭', 'Close')}</button>
+    `;
+    document.getElementById('modalBackdrop').classList.add('show');
+    try {
+      const res = await apiCall('get_fun_center');
+      if (res && res.ok && res.fun) {
+        _funState = res.fun;
+        _updateFunIndicator();
+        if (res.newlyUnlocked) notifyUnlockedAchievements(res.newlyUnlocked);
+        renderFunCenterContent();
+      }
+    } catch (e) {
+      document.getElementById('modalBody').innerHTML = `<div class="empty-tip">${tr('读取失败：', 'Failed to load: ')}` + escapeHtml(e.message) + '</div>';
+    }
+  }
+
+  function closeModal() {
+    if (document.getElementById('modalCloseBtn').style.display === 'none') return;
+    document.getElementById('modalBackdrop').classList.remove('show');
+  }
+  document.getElementById('modalBackdrop').addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) closeModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && document.getElementById('modalBackdrop').classList.contains('show')) {
+      closeModal();
+      return;
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      switchView('plugins');
+      const inp = document.getElementById('pluginSearch');
+      if (inp) { inp.focus(); inp.select(); }
+      return;
+    }
+    if (e.key === 'F5') {
+      e.preventDefault();
+      if (!state.running) refreshAll(true);
+    }
+  });
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-plugin-update]');
+    if (btn && !btn.disabled) {
+      const pname = btn.getAttribute('data-plugin-update') || '';
+      const mode = btn.getAttribute('data-plugin-mode') === 'update' ? '更新 ' : '检查/更新 ';
+      if (pname) runTask('update_one', mode + pname, { name: pname });
+      return;
+    }
+    const dirBtn = e.target.closest('button[data-plugin-dir]');
+    if (dirBtn) {
+      const pname = dirBtn.getAttribute('data-plugin-dir') || '';
+      if (pname) {
+        apiCall('open_plugin_dir', pname).then(r => {
+          if (!r || !r.ok) showToast((r && r.msg) || '打开目录失败', 'err');
+          else {
+            if (r.fun) { _funState = r.fun; _updateFunIndicator(); }
+            if (r.newlyUnlocked) notifyUnlockedAchievements(r.newlyUnlocked);
+          }
+        }).catch(err => showToast('打开目录失败：' + err.message, 'err'));
+      }
+      return;
+    }
+    const ghBtn = e.target.closest('button[data-plugin-gh]');
+    if (ghBtn) {
+      const slug = ghBtn.getAttribute('data-plugin-gh') || '';
+      if (slug) {
+        apiCall('open_github_repo', slug).then(r => {
+          if (!r || !r.ok) showToast((r && r.msg) || '打开仓库失败', 'err');
+          else {
+            if (r.fun) { _funState = r.fun; _updateFunIndicator(); }
+            if (r.newlyUnlocked) notifyUnlockedAchievements(r.newlyUnlocked);
+          }
+        }).catch(err => showToast('打开仓库失败：' + err.message, 'err'));
+      }
+    }
+  });
+
+  function openIgnoreManagerModal() {
+    const d = state.data || {};
+    const ignSet = new Set(d.ignoredPlugins || []);
+    const allNames = Array.from(new Set([...(d.allPluginNames || []), ...ignSet])).sort();
+    const box = document.getElementById('modalBox');
+    box.className = 'modal';
+    document.getElementById('modalCloseBtn').style.display = '';
+    document.getElementById('modalTitle').textContent = tr('🙈 忽略更新插件列表 (config.ignore)', '🙈 Ignored Plugins (config.ignore)');
+    const rowsHtml = allNames.map(n => `
+      <label class="check-row">
+        <input type="checkbox" name="ignoreItem" value="${escapeHtml(n)}" ${ignSet.has(n) ? 'checked' : ''} />
+        <span class="mono" style="flex:1">${escapeHtml(n)}</span>
+        ${ignSet.has(n) ? `<span class="badge warn">${tr('已忽略', 'Ignored')}</span>` : ''}
+      </label>
+    `).join('');
+    document.getElementById('modalBody').innerHTML = `
+      <div style="font-size:12.5px;color:var(--text-muted)">
+        ${tr('勾选的插件将被自动检查、一键更新和开机静默更新跳过（适合想锁定特定版本的插件）；取消勾选即可恢复正常管理。',
+             'Checked plugins are skipped during update checks, batch updates, and logon auto-checks (useful for pinning a version).')}
+      </div>
+      <div class="checklist-wrap">${rowsHtml || `<div class="empty-tip">${tr('暂无可配置插件', 'No plugins available')}</div>`}</div>
+    `;
+    document.getElementById('modalFoot').innerHTML = `
+      <button class="btn" onclick="closeModal()">${tr('取消', 'Cancel')}</button>
+      <button class="btn btn-primary" onclick="saveIgnoredPlugins()">${tr('保存设置', 'Save')}</button>
+    `;
+    document.getElementById('modalBackdrop').classList.add('show');
+  }
+
+  async function saveIgnoredPlugins() {
+    const checked = [...document.querySelectorAll('input[name="ignoreItem"]:checked')].map(el => el.value);
+    try {
+      const res = await apiCall('set_ignored_plugins', checked);
+      showToast(res.msg || '已保存忽略列表', res.ok ? 'ok' : 'err');
+      if (res.ok) {
+        if (res.fun) { _funState = res.fun; _updateFunIndicator(); }
+        if (res.newlyUnlocked) notifyUnlockedAchievements(res.newlyUnlocked);
+        closeModal();
+        refreshAll(false);
+      }
+    } catch (e) {
+      showToast('保存失败：' + e.message, 'err');
+    }
+  }
+
+  function confirmAndRun(actionId, label, message, payload = {}) {
+    const box = document.getElementById('modalBox');
+    box.className = 'modal';
+    document.getElementById('modalCloseBtn').style.display = '';
+    document.getElementById('modalTitle').textContent = label;
+    document.getElementById('modalBody').innerHTML = `<div style="white-space:pre-line">${escapeHtml(message)}</div>`;
+    document.getElementById('modalFoot').innerHTML = `
+      <button class="btn" onclick="closeModal()">取消</button>
+      <button class="btn btn-primary" id="modalConfirmOk">确认执行</button>
+    `;
+    document.getElementById('modalConfirmOk').onclick = () => {
+      closeModal();
+      runTask(actionId, label, payload);
+    };
+    document.getElementById('modalBackdrop').classList.add('show');
+  }
+
+  // API Helpers
+  async function apiCall(method, ...args) {
+    if (!window.pywebview || !window.pywebview.api) {
+      throw new Error('pywebview API 未就绪');
+    }
+    return await window.pywebview.api[method](...args);
+  }
+
+  async function runTask(actionId, label, payload = {}) {
+    if (state.running) {
+      showToast('已有任务正在执行，请稍候', 'warn');
+      return;
+    }
+    appendConsoleLine('');
+    appendConsoleLine('▶▶ 开始任务：' + label + ' (' + new Date().toLocaleTimeString() + ')');
+    setRunningUI(true, label);
+    try {
+      const res = await apiCall('run_action', actionId, label, payload);
+      if (!res || !res.started) {
+        setRunningUI(false, '未能启动任务');
+        showToast((res && res.error) || '任务启动失败', 'err');
+      }
+    } catch (e) {
+      setRunningUI(false, '调用出错');
+      appendConsoleLine('✘ 调用异常：' + e.message);
+      showToast('调用失败：' + e.message, 'err');
+    }
+  }
+
+  async function startDshApp() {
+    const btn = document.getElementById('btnStartDsh');
+    btn.disabled = true;
+    try {
+      const res = await apiCall('start_dsh');
+      showToast(res.msg || (res.ok ? '已启动 DSH' : '启动失败'), res.ok ? 'ok' : 'err');
+      setTimeout(() => refreshAll(false), 1200);
+    } catch (e) {
+      showToast('启动失败：' + e.message, 'err');
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function onToggleAutoUpdate(enabled) {
+    try {
+      const res = await apiCall('set_autoupdate', !!enabled);
+      showToast(res.msg || (enabled ? '已开启自动更新' : '已关闭自动更新'), res.ok ? 'ok' : 'err');
+      refreshAll(false);
+    } catch (e) {
+      showToast('保存失败：' + e.message, 'err');
+      refreshAll(false);
+    }
+  }
+
+  async function onTogglePostUpdate() {
+    const postHealth = document.getElementById('swPostHealth').checked;
+    const autoStart = document.getElementById('swAutoStart').checked;
+    try {
+      const res = await apiCall('set_post_update', postHealth, autoStart);
+      showToast(res.msg || '已保存设置', res.ok ? 'ok' : 'err');
+      refreshAll(false);
+    } catch (e) {
+      showToast('保存失败：' + e.message, 'err');
+    }
+  }
+
+  async function onToggleAsr(wantOn) {
+    const sw = document.getElementById('swAsr');
+    sw.disabled = true;
+    try {
+      const res = await apiCall('toggle_asr', !!wantOn);
+      showToast(res.msg || (wantOn ? '正在启动语音识别' : '已停止语音识别'), res.ok ? 'ok' : 'warn');
+      setTimeout(() => refreshAll(false), 900);
+    } catch (e) {
+      showToast('操作失败：' + e.message, 'err');
+      refreshAll(false);
+    } finally {
+      sw.disabled = false;
+    }
+  }
+
+  async function previewUpdatePrompt() {
+    try {
+      const res = await apiCall('preview_update_prompt');
+      showToast(res.msg || '已弹出预览小窗', res.ok ? 'ok' : 'err');
+    } catch (e) {
+      showToast('预览失败：' + e.message, 'err');
+    }
+  }
+
+  async function openPath(kind) {
+    try {
+      const res = await apiCall('open_path', kind);
+      if (!res.ok) showToast(res.msg || '打开失败', 'err');
+      else showToast('已打开：' + (res.path || ''), 'ok');
+    } catch (e) {
+      showToast('打开失败：' + e.message, 'err');
+    }
+  }
+
+  // Logs
+  let _logReadRecorded = false;
+  function _markLogReadOnce() {
+    if (_logReadRecorded) return;
+    _logReadRecorded = true;
+    apiCall('record_fun_event', 'log_read').then(r => {
+      if (r && r.fun) { _funState = r.fun; _updateFunIndicator(); }
+      if (r && r.newlyUnlocked) notifyUnlockedAchievements(r.newlyUnlocked);
+    }).catch(() => {});
+  }
+  function switchLogTab(tab) {
+    state.logTab = tab;
+    document.querySelectorAll('#logTabs .pill-btn').forEach(b => b.classList.toggle('active', b.dataset.log === tab));
+    renderLogViewer();
+    _markLogReadOnce();
+  }
+  function renderLogViewer() {
+    const txt = state.logs[state.logTab] || '（暂无日志记录）';
+    const box = document.getElementById('logViewerBox');
+    box.textContent = txt;
+    box.scrollTop = box.scrollHeight;
+  }
+  async function loadLogs(toast = false) {
+    try {
+      const res = await apiCall('get_logs');
+      state.logs = res || { auto: '', manual: '', startup: '' };
+      renderLogViewer();
+      _markLogReadOnce();
+      if (toast) showToast(tr('日志已刷新', 'Logs reloaded'));
+    } catch (e) {
+      showToast(tr('加载日志失败：', 'Failed to load logs: ') + e.message, 'err');
+    }
+  }
+
+  // Plugins Filter & Render
+  function setPluginFilter(f) {
+    state.pluginFilter = f;
+    document.querySelectorAll('#pluginFilters .pill-btn').forEach(b => b.classList.toggle('active', b.dataset.filter === f));
+    renderPluginsTable();
+  }
+
+  function renderPluginRow(p, fullActions = false) {
+    let sourceBadge = '<span class="badge info">npm</span>';
+    if (p.kind === 'link') {
+      sourceBadge = p.linked
+        ? `<span class="badge purple">${tr('本地链接', 'Local')}</span>`
+        : `<span class="badge danger">${tr('本地链接 ✗', 'Broken ✗')}</span>`;
+    } else if (p.isFileSpec) {
+      sourceBadge = `<span class="badge purple">${tr('GitHub包', 'GitHub')}</span>`;
+    }
+
+    const latestText = p.latest || '—';
+    const hasNew = p.outdated;
+    const latestCell = hasNew
+      ? `<span class="mono ver-arrow">→ ${escapeHtml(latestText)}</span>`
+      : `<span class="mono" style="color:var(--text-muted)">${escapeHtml(latestText)}</span>`;
+    const ghExtra = p.githubNewer
+      ? `<div style="font-size:11px;color:var(--purple);margin-top:2px">GitHub tag ${escapeHtml(p.github)}</div>`
+      : '';
+
+    let stClass = 'neutral';
+    const rawSt = p.status || '未检查';
+    if (hasNew) stClass = 'warn';
+    else if (rawSt.includes('最新') || rawSt.includes('✔')) stClass = 'ok';
+    else if (rawSt.includes('失败') || rawSt.includes('失效') || !p.linked) stClass = 'danger';
+    let stText = rawSt;
+    if (isEn()) {
+      if (hasNew) stText = 'Update available';
+      else if (rawSt.includes('最新') || rawSt.includes('✔')) stText = 'Up to date';
+      else if (rawSt === '未检查') stText = 'Unchecked';
+      else if (rawSt.includes('忽略')) stText = 'Ignored';
+      else if (rawSt.includes('失效') || !p.linked) stText = 'Link broken';
+      else if (rawSt.includes('失败')) stText = 'Check failed';
+    }
+
+    const safeName = typeof p.name === 'string' ? p.name : String(p.name || '');
+    const mainBtn = hasNew
+      ? `<button class="btn btn-primary btn-xs" data-task-btn data-plugin-update="${escapeHtml(safeName)}" data-plugin-mode="update" ${state.running ? 'disabled' : ''}>${tr('更新', 'Update')}</button>`
+      : `<button class="btn btn-xs" data-task-btn data-plugin-update="${escapeHtml(safeName)}" data-plugin-mode="sync" ${state.running ? 'disabled' : ''}>${tr('同步', 'Sync')}</button>`;
+    const dirBtn = fullActions
+      ? `<button class="btn btn-xs icon-act-btn" data-plugin-dir="${escapeHtml(safeName)}" title="${tr('打开本地目录', 'Open folder')}${p.dir ? ': ' + escapeHtml(p.dir) : ''}">📁</button>`
+      : '';
+    const ghBtn = (fullActions && p.githubRepo)
+      ? `<button class="btn btn-xs icon-act-btn" data-plugin-gh="${escapeHtml(p.githubRepo)}" title="${tr('打开 GitHub 仓库：', 'Open GitHub: ')}${escapeHtml(p.githubRepo)}">↗</button>`
+      : '';
+
+    return `
+      <tr>
+        <td><strong>${escapeHtml(safeName)}</strong>${ghExtra}</td>
+        <td class="mono">${escapeHtml(p.version || '—')}</td>
+        <td>${latestCell}</td>
+        <td>${sourceBadge}</td>
+        <td><span class="badge ${stClass}">${escapeHtml(stText)}</span></td>
+        <td style="text-align:right"><div class="row-actions">${dirBtn}${ghBtn}${mainBtn}</div></td>
+      </tr>
+    `;
+  }
+
+  function renderPluginsTable() {
+    const plugins = (state.data && state.data.plugins) || [];
+    const q = (document.getElementById('pluginSearch').value || '').trim().toLowerCase();
+    const filtered = plugins.filter(p => {
+      if (q && !String(p.name || '').toLowerCase().includes(q)) return false;
+      if (state.pluginFilter === 'outdated') return p.outdated;
+      if (state.pluginFilter === 'npm') return p.kind !== 'link' && !p.isFileSpec;
+      if (state.pluginFilter === 'link') return p.kind === 'link';
+      if (state.pluginFilter === 'github') return p.isFileSpec || !!p.github || !!p.githubRepo;
+      return true;
+    });
+
+    const fullBody = document.getElementById('fullPluginBody');
+    fullBody.innerHTML = filtered.length
+      ? filtered.map(p => renderPluginRow(p, true)).join('')
+      : `<tr><td colspan="6" class="empty-tip">${tr('没有匹配的插件', 'No matching plugins')}</td></tr>`;
+
+    const dashBody = document.getElementById('dashPluginBody');
+    // Dashboard prioritizes outdated plugins first
+    const sorted = [...plugins].sort((a, b) => (b.outdated ? 1 : 0) - (a.outdated ? 1 : 0));
+    dashBody.innerHTML = sorted.length
+      ? sorted.slice(0, 8).map(p => renderPluginRow(p, false)).join('')
+      : `<tr><td colspan="6" class="empty-tip">${tr('未发现插件，请检查 config.json 配置', 'No plugins found — check config.json')}</td></tr>`;
+  }
+
+  function toggleStatCard(cardId, btn) {
+    const card = document.getElementById(cardId);
+    if (!card) return;
+    const expanded = card.classList.toggle('expanded');
+    if (btn) btn.textContent = expanded ? tr('收起详情 ▴', 'Hide Details ▴') : tr('展开详情 ▾', 'Details ▾');
+  }
+
+  const _HEALTH_ITEM_EN = {
+    runtime: 'Host & Runtime',
+    cookie: 'Auth Cookies',
+    purge: 'Optional Patch',
+    compat: 'Compatibility',
+    profile: 'Profile & Links',
+    pending: 'Pending Installer',
+    session: 'Session Integrity',
+  };
+  const _PURGE_LBL_EN = {
+    ok: 'OK', fake: 'Invalid', not_applied: 'Not Applied', no_plugin: 'Not Installed', broken: 'Broken',
+  };
+
+  // Render Dashboard & All Widgets
+  function renderDashboard(d) {
+    state.data = d;
+    if (d.uiTheme) applyTheme(d.uiTheme);
+    if (d.uiLang && d.uiLang !== state.lang) {
+      state.lang = String(d.uiLang).toLowerCase().startsWith('en') ? 'en' : 'zh-CN';
+      applyStaticI18n();
+    }
+    if (d.iconDataUrl) {
+      const bi = document.getElementById('brandIcon');
+      if (bi) bi.src = d.iconDataUrl;
+    }
+    const btnIgn = document.getElementById('btnIgnoreMgr');
+    if (btnIgn) {
+      const igCnt = (d.ignoredPlugins || []).length;
+      btnIgn.textContent = igCnt > 0
+        ? `${tr('🙈 忽略列表', '🙈 Ignored')} (${igCnt})`
+        : tr('🙈 忽略列表', '🙈 Ignored');
+    }
+    if (d.jiminaiAvatarUrl) {
+      const mini = document.getElementById('sideJiminaiAva');
+      if (mini) {
+        mini.src = d.jiminaiAvatarUrl;
+        bindSquishPet(mini, mini, () => triggerJiminaiPat(true));
+      }
+    }
+    if (typeof d.jiminaiPats === 'number') {
+      _jiminaiPats = d.jiminaiPats;
+    }
+    if (d.fun) {
+      _funState = d.fun;
+      _updateFunIndicator();
+    }
+    if (d.newlyUnlocked && d.newlyUnlocked.length) {
+      notifyUnlockedAchievements(d.newlyUnlocked);
+    }
+    if (typeof d.patSound === 'boolean') {
+      _patSoundOn = d.patSound;
+    }
+    if (d.patSfx) {
+      preloadPatSfx(d.patSfx);
+    }
+    document.getElementById('toolVer').textContent = 'v' + (d.toolVersion || '—');
+
+    // Sidebar DSH status
+    const running = !!d.dshRunning;
+    document.getElementById('sideDshDot').className = 'dot ' + (running ? 'ok' : 'warn');
+    document.getElementById('sideDshText').textContent = running ? tr('DSH 运行中', 'DSH Running') : tr('DSH 未启动', 'DSH Stopped');
+    document.getElementById('sideDshVer').textContent = d.dshVersion ? 'v' + d.dshVersion : '—';
+    const lastChk = (!d.lastCheckShort || d.lastCheckShort === '未检查')
+      ? tr('未检查', 'Never')
+      : d.lastCheckShort;
+    document.getElementById('sideLastCheck').textContent = tr('检查：', 'Checked: ') + lastChk;
+
+    // Card 1: DSH Host
+    const dshBadge = document.getElementById('cardDshBadge');
+    if (!d.dshFound) {
+      dshBadge.className = 'badge danger'; dshBadge.textContent = tr('未找到目录', 'Not Found');
+    } else if (running) {
+      dshBadge.className = 'badge ok'; dshBadge.textContent = tr('运行中', 'Running');
+    } else {
+      dshBadge.className = 'badge neutral'; dshBadge.textContent = tr('未运行', 'Stopped');
+    }
+    document.getElementById('cardDshVer').textContent = d.dshVersion ? 'v' + d.dshVersion : tr('未检测到', 'Not detected');
+    document.getElementById('cardDshDir').textContent = (d.dshDir || tr('未配置', 'Auto-detect')) + (d.dshCli ? ` · ${d.dshCli} CLI` : '');
+
+    // Card 2: Plugins
+    const totalP = (d.plugins || []).length;
+    const outdatedCount = (d.plugins || []).filter(p => p.outdated).length;
+    const dashHint = document.getElementById('dashPluginHint');
+    if (dashHint) {
+      dashHint.textContent = isEn()
+        ? `Auto-discovered ${totalP} plugin(s) in ${d.profile || 'desktop'} profile`
+        : `自动发现 ${d.profile || 'desktop'} profile 中的全部 ${totalP} 个插件`;
+    }
+    const pBadge = document.getElementById('cardPluginBadge');
+    pBadge.className = 'badge ' + (outdatedCount > 0 ? 'warn' : 'ok');
+    pBadge.textContent = outdatedCount > 0 ? (isEn() ? `${outdatedCount} outdated` : `${outdatedCount} 个可更新`) : tr('全部最新', 'Up to date');
+    document.getElementById('cardPluginVal').textContent = isEn() ? `${totalP} installed` : `${totalP} 个已安装`;
+    document.getElementById('cardPluginSub').textContent = tr('最近检查：', 'Last checked: ') + (d.lastCheckIso || tr('还没检查过', 'Never'));
+
+    const navP = document.getElementById('navPluginBadge');
+    navP.style.display = outdatedCount > 0 ? 'inline-block' : 'none';
+    navP.textContent = outdatedCount;
+
+    // Card 3: Cookies
+    const ck = d.cookie || {};
+    const ckCount = ck.total || 0;
+    const ckWarn = ck.warnLimit || 60;
+    const ckPct = Math.min(100, Math.round((ckCount / ckWarn) * 100));
+    const ckBadge = document.getElementById('cardCookieBadge');
+    const ckBar = document.getElementById('cardCookieBar');
+    const rCkBadge = document.getElementById('rescueCookieBadge');
+
+    if (ck.unreadable && ckCount === 0) {
+      document.getElementById('cardCookieVal').textContent = tr('锁定中', 'Locked');
+      ckBadge.className = 'badge neutral'; ckBadge.textContent = tr('DSH 占用', 'In Use');
+      rCkBadge.className = 'badge neutral'; rCkBadge.textContent = tr('DSH 运行中', 'DSH Running');
+      ckBar.style.width = '12%'; ckBar.className = 'progress-fill';
+      document.getElementById('cardCookieSub').textContent = tr('DSH 运行中，退出后可精确读取与清理', 'Close DSH to inspect or clear local auth cookies');
+    } else {
+      document.getElementById('cardCookieVal').textContent = isEn() ? `${ckCount} / ${ckWarn}` : `${ckCount} / ${ckWarn} 条`;
+      ckBar.style.width = ckPct + '%';
+      if (ckCount >= ckWarn) {
+        ckBadge.className = 'badge danger'; ckBadge.textContent = tr('建议清理', 'Clean Soon');
+        rCkBadge.className = 'badge danger'; rCkBadge.textContent = isEn() ? `${ckCount} · High` : `${ckCount} 条 · 偏多`;
+        ckBar.className = 'progress-fill danger';
+      } else if (ckCount >= Math.round(ckWarn * 0.65)) {
+        ckBadge.className = 'badge warn'; ckBadge.textContent = tr('略偏多', 'Moderate');
+        rCkBadge.className = 'badge warn'; rCkBadge.textContent = isEn() ? `${ckCount}` : `${ckCount} 条`;
+        ckBar.className = 'progress-fill warn';
+      } else {
+        ckBadge.className = 'badge ok'; ckBadge.textContent = tr('健康', 'Healthy');
+        rCkBadge.className = 'badge ok'; rCkBadge.textContent = isEn() ? `${ckCount} · OK` : `${ckCount} 条 · 正常`;
+        ckBar.className = 'progress-fill';
+      }
+      document.getElementById('cardCookieSub').textContent = tr('达到 70+ 条将触发 431 报错，建议提前清理', '70+ auth cookies trigger HTTP 431 startup failures');
+    }
+
+    // Card 4: Purge & Compat
+    const pg = d.purge || {};
+    const pgLabel = isEn() ? (_PURGE_LBL_EN[pg.level] || pg.label || 'Unknown') : (pg.label || '未知');
+    const pgBadge = document.getElementById('cardPurgeBadge');
+    const rPgBadge = document.getElementById('rescuePurgeBadge');
+    const pgClass = pg.level === 'ok' ? 'ok' : (pg.level === 'no_plugin' ? 'neutral' : 'danger');
+    pgBadge.className = 'badge ' + pgClass;
+    pgBadge.textContent = pgLabel;
+    rPgBadge.className = 'badge ' + pgClass;
+    rPgBadge.textContent = pgLabel;
+    document.getElementById('cardPurgeVal').textContent = tr('补丁：', 'Patch: ') + pgLabel;
+
+    const cp = d.compat || {};
+    const rCpBadge = document.getElementById('rescueCompatBadge');
+    if (cp.unexempted > 0) {
+      document.getElementById('cardCompatSub').textContent = isEn() ? `⚠ ${cp.unexempted} incompatible` : `⚠ ${cp.unexempted} 个插件不兼容（需豁免）`;
+      rCpBadge.className = 'badge warn'; rCpBadge.textContent = isEn() ? `${cp.unexempted} mismatch` : `${cp.unexempted} 个不兼容`;
+    } else if (cp.exempted > 0) {
+      document.getElementById('cardCompatSub').textContent = isEn() ? `OK · ${cp.exempted} exempted` : `兼容正常 · ${cp.exempted} 个已豁免`;
+      rCpBadge.className = 'badge ok'; rCpBadge.textContent = isEn() ? `${cp.exempted} exempted` : `${cp.exempted} 个已豁免`;
+    } else if (cp.runtime) {
+      document.getElementById('cardCompatSub').textContent = `${cp.runtime} · ${tr('全部兼容 ✔', 'All compatible ✔')}`;
+      rCpBadge.className = 'badge ok'; rCpBadge.textContent = tr('全部兼容', 'Compatible');
+    } else {
+      document.getElementById('cardCompatSub').textContent = tr('宿主兼容：尚未检查', 'Compat: Not checked yet');
+      rCpBadge.className = 'badge neutral'; rCpBadge.textContent = tr('未检查', 'Unchecked');
+    }
+
+    // Runtime & Pending Installer badges in Rescue view
+    const rt = d.runtime || {};
+    const rRtBadge = document.getElementById('rescueRuntimeBadge');
+    rRtBadge.className = 'badge ' + (rt.ok ? 'ok' : 'danger');
+    rRtBadge.textContent = rt.ok ? tr('正常在位', 'Intact') : tr('缺失异常', 'Missing');
+
+    // Fill expandable details for the 4 dashboard stat cards
+    const dcu = d.dshClientUpdate;
+    const dcuText = dcu && dcu.ok
+      ? (dcu.hasUpdate
+          ? (isEn() ? `Update v${dcu.latestVersion} available` : `官方新版 v${dcu.latestVersion}`)
+          : (isEn() ? `Up to date (v${dcu.latestVersion})` : `已是官方最新 v${dcu.latestVersion}`))
+      : tr('尚未联网检查', 'Not checked yet');
+    document.getElementById('detailDsh').innerHTML = `
+      <div class="stat-kv"><span>${tr('安装路径', 'Install Path')}</span><span class="mono">${escapeHtml(d.dshDir || tr('未配置', 'Not set'))}</span></div>
+      <div class="stat-kv"><span>${tr('CLI 入口', 'CLI Entry')}</span><span>${escapeHtml(d.dshCli ? d.dshCli + ' CLI' : tr('未检测到', 'Not found'))}</span></div>
+      <div class="stat-kv"><span>${tr('官方版本', 'Official Feed')}</span><span>${escapeHtml(dcuText)}</span></div>
+      <div class="stat-kv"><span>Runtime</span><span>${escapeHtml(rt.ok ? tr('完整', 'Intact') : tr('异常', 'Missing'))}</span></div>
+      <div style="margin-top:4px;display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn btn-xs" data-task-btn ${state.running ? 'disabled' : ''} onclick="runTask('check_dsh_update', 'Check DSH Update')">${tr('查客户端新版', 'Check Client')}</button>
+        ${dcu && dcu.hasUpdate && !dcu.purgeBlocked ? `<button class="btn btn-primary btn-xs" data-task-btn ${state.running ? 'disabled' : ''} onclick="runTask('upgrade_dsh_client', 'Upgrade DSH Client')">${tr('下载并升级', 'Upgrade')}</button>` : ''}
+        <button class="btn btn-xs" onclick="openPath('dsh_dir')">${tr('打开目录', 'Open Folder')}</button>
+      </div>
+    `;
+
+    const allP = d.plugins || [];
+    const cntNpm = allP.filter(p => p.kind !== 'link' && !p.isFileSpec).length;
+    const cntLink = allP.filter(p => p.kind === 'link').length;
+    const cntGh = allP.filter(p => p.isFileSpec || !!p.github).length;
+    document.getElementById('detailPlugin').innerHTML = `
+      <div class="stat-kv"><span>${tr('来源分布', 'Sources')}</span><span>npm ${cntNpm} · ${tr('本地', 'Local')} ${cntLink} · GitHub ${cntGh}</span></div>
+      <div class="stat-kv"><span>${tr('可更新', 'Outdated')}</span><span>${outdatedCount}</span></div>
+      <div class="stat-kv"><span>${tr('检查时间', 'Last Check')}</span><span class="mono">${escapeHtml(d.lastCheckIso || tr('从未检查', 'Never'))}</span></div>
+      <div style="margin-top:4px"><button class="btn btn-xs" onclick="switchView('plugins')">${tr('打开插件管理', 'Open Plugins')}</button></div>
+    `;
+
+    document.getElementById('detailCookie').innerHTML = `
+      <div class="stat-kv"><span>${tr('当前堆积', 'Current')}</span><span class="mono">${ck.unreadable && ckCount === 0 ? tr('被 DSH 锁住', 'Locked by DSH') : ckCount}</span></div>
+      <div class="stat-kv"><span>${tr('警戒 / 崩溃线', 'Warn / Crash')}</span><span class="mono">${ckWarn} / ~72</span></div>
+      <div>${tr('说明：每次启动生成 1 条一次性本地认证 Cookie，清理不影响账号登录。', 'Note: One local auth cookie is added per launch. Cleaning never logs you out.')}</div>
+      <div style="margin-top:4px"><button class="btn btn-warn btn-xs" data-task-btn ${state.running ? 'disabled' : ''} onclick="runTask('cookie_clean', 'Clean Auth Cookies')">${tr('一键清理 Cookie', 'Clean Cookies')}</button></div>
+    `;
+
+    document.getElementById('detailPurge').innerHTML = `
+      <div class="stat-kv"><span>${tr('补丁状态', 'Patch Status')}</span><span>${escapeHtml(pgLabel)}</span></div>
+      <div class="stat-kv"><span>${tr('兼容状态', 'Compatibility')}</span><span>${cp.unexempted > 0 ? (isEn() ? cp.unexempted + ' mismatch' : cp.unexempted + ' 个不兼容') : (cp.exempted > 0 ? (isEn() ? cp.exempted + ' exempted' : cp.exempted + ' 个已豁免') : tr('全部兼容', 'All compatible'))}</span></div>
+      <div style="margin-top:4px;display:flex;gap:6px">
+        <button class="btn btn-xs" data-task-btn ${state.running ? 'disabled' : ''} onclick="runTask('purge_health', 'Check Patch')">${tr('补丁体检', 'Check Patch')}</button>
+        <button class="btn btn-xs" onclick="switchView('rescue')">${tr('去急救中心', 'Rescue Center')}</button>
+      </div>
+    `;
+
+    const pend = d.pendingInstaller;
+    const rPendBadge = document.getElementById('rescuePendingBadge');
+    if (dcu && dcu.ok && dcu.hasUpdate) {
+      rPendBadge.className = 'badge ' + (dcu.purgeBlocked ? 'danger' : 'warn');
+      rPendBadge.textContent = dcu.purgeBlocked
+        ? (isEn() ? `v${dcu.latestVersion} (Blocked)` : `新版 ${dcu.latestVersion}（兼容拦截）`)
+        : (isEn() ? `Update v${dcu.latestVersion}` : `官方新版 ${dcu.latestVersion}`);
+    } else if (pend) {
+      rPendBadge.className = 'badge warn';
+      rPendBadge.textContent = tr('发现安装包 ', 'Pending ') + (pend.version || '');
+    } else if (dcu && dcu.ok) {
+      rPendBadge.className = 'badge ok';
+      rPendBadge.textContent = tr('已是最新 ', 'Latest ') + dcu.latestVersion;
+    } else {
+      rPendBadge.className = 'badge neutral';
+      rPendBadge.textContent = tr('未检查官网', 'Unchecked');
+    }
+
+    // Switches
+    document.getElementById('swAutoUpdate').checked = !!d.autoUpdate;
+    document.getElementById('autostartStatusBadge').textContent =
+      tr('开机自启项：', 'Logon Startup: ') + (d.autostartInstalled ? tr('已安装 ✔', 'Enabled ✔') : tr('未安装', 'Off'));
+    document.getElementById('autostartStatusBadge').className =
+      'badge ' + (d.autostartInstalled ? 'ok' : 'neutral');
+
+    document.getElementById('swPostHealth').checked = !!d.postUpdateHealth;
+    document.getElementById('swAutoStart').checked = !!d.autoStartDsh;
+
+    const asr = d.asr || {};
+    document.getElementById('swAsr').checked = !!asr.running;
+    document.getElementById('swAsr').disabled = !asr.installed && !asr.running;
+    document.getElementById('swAsrDesc').textContent = asr.running
+      ? (isEn() ? `Running · ${asr.model || 'whisper'} · port ${asr.port}` : `运行中 · 模型 ${asr.model || 'whisper'} · 端口 ${asr.port}`)
+      : (asr.installed ? tr('已安装，当前未启动（打开开关即可拉起）', 'Installed · stopped (toggle to start)') : tr('未检测到本地 Whisper 服务目录', 'Local Whisper ASR not installed'));
+
+    // Render Smart Health Center Card
+    const h = d.health || {};
+    const hScore = typeof h.score === 'number' ? h.score : 100;
+    const hRing = document.getElementById('healthRingProg');
+    const circumference = 207.35;
+    hRing.style.strokeDashoffset = String(circumference * (1 - Math.max(0, Math.min(100, hScore)) / 100));
+    hRing.className = 'ring-prog' + (hScore < 70 ? ' danger' : (hScore < 90 ? ' warn' : ''));
+    document.getElementById('healthScoreNum').textContent = hScore;
+    document.getElementById('healthGradeTitle').textContent =
+      h.badCount > 0 ? (isEn() ? `${h.badCount} issue(s) need attention` : `发现 ${h.badCount} 项异常需处理`)
+      : (h.warnCount > 0 ? (isEn() ? `Healthy · ${h.warnCount} notice(s)` : `状态良好 · ${h.warnCount} 项提醒`) : tr('全部核心项目健康', 'All Core Checks Healthy'));
+    document.getElementById('healthMetaSub').textContent = isEn()
+      ? `Auto-audited · OK ${h.okCount || 0} / Notice ${h.warnCount || 0} / Issue ${h.badCount || 0}`
+      : `已自动静默审查 · 正常 ${h.okCount || 0} / 提醒 ${h.warnCount || 0} / 异常 ${h.badCount || 0}`;
+    document.getElementById('healthLastFull').textContent =
+      tr('上次全面体检：', 'Last full check: ') + (h.lastFullIso || tr('尚未运行（建议立即体检一次）', 'Never (run once to verify all items)'));
+
+    const rem = h.reminder || {};
+    const sel = document.getElementById('healthRemindSelect');
+    const rVal = String(rem.remindDays ?? 7);
+    if ([...sel.options].some(o => o.value === rVal)) sel.value = rVal;
+    document.getElementById('healthNextDueText').textContent = isEn()
+      ? (rem.remindDays <= 0 ? 'Off' : (rem.due ? 'Due now' : (rem.daysSince == null ? 'Not run yet' : 'OK')))
+      : (rem.nextDueText || '');
+
+    const chipsWrap = document.getElementById('healthChips');
+    const chipsTitle = document.getElementById('healthChipsTitle');
+    if (chipsTitle) {
+      const cnt = (h.items || []).length;
+      chipsTitle.textContent = isEn()
+        ? `${cnt}-Item Health Audit Overview (click any chip for full report)`
+        : `${cnt} 项健康审查速览（点击任意项查看完整报告）`;
+    }
+    chipsWrap.innerHTML = '';
+    (h.items || []).forEach(it => {
+      const chip = document.createElement('button');
+      const cls = it.status === 'bad' ? 'bad' : (it.status === 'warn' ? 'warn' : '');
+      const dotCls = it.status === 'bad' ? 'danger' : (it.status === 'warn' ? 'warn' : 'ok');
+      const lbl = isEn() ? (_HEALTH_ITEM_EN[it.id] || it.name) : it.name;
+      chip.className = 'health-chip ' + cls;
+      chip.title = `${lbl}: ${it.summary}\n${it.detail || ''}`;
+      chip.innerHTML = `<span class="dot ${dotCls}"></span><span>${escapeHtml(lbl)}</span>`;
+      chip.onclick = () => openHealthReportModal();
+      chipsWrap.appendChild(chip);
+    });
+
+    // Alert Stack & Rescue Nav Badge
+    const alerts = [];
+    let rescueIssues = 0;
+
+    if (rem.due) {
+      const dueMsg = rem.daysSince == null
+        ? tr('你还没有运行过全面深度体检（包含 Runtime、Cookie、兼容与历史会话坏消息扫描），建议现在体检一次。',
+             'You have not run a full deep health check yet (Runtime, Cookies, Compatibility & Session scan). Recommended now.')
+        : tr(`距离上次全面体检已经过去 ${rem.daysSince} 天（设定每 ${rem.remindDays} 天提醒），建议跑一次全面体检排查隐患。`,
+             `It has been ${rem.daysSince} day(s) since your last full health check (reminder: every ${rem.remindDays} days).`);
+      alerts.push({
+        type: 'info', tag: tr('定期体检提醒', 'Health Check Reminder'),
+        text: dueMsg,
+        btn: tr('立即体检', 'Run Check'), act: () => runTask('full_health_check', tr('一键全面深度体检', 'Full Health Check')),
+        extraBtn: tr('明天再提醒', 'Snooze 24h'), extraAct: () => snoozeHealthReminder(),
+      });
+    }
+
+    if (ckCount >= ckWarn) {
+      rescueIssues++;
+      alerts.push({
+        type: 'danger', tag: tr('Cookie 预警', 'Cookie Warning'),
+        text: tr(`启动认证 Cookie 已累积 ${ckCount} 条（阈值 ${ckWarn}），再涨下去 DSH 将无法启动！`,
+                 `${ckCount} startup auth cookies accumulated (limit ${ckWarn}) — DSH may fail to start with HTTP 431!`),
+        btn: tr('立即清理', 'Clean Now'), act: () => runTask('cookie_clean', tr('清理启动认证 Cookie', 'Clean Auth Cookies'))
+      });
+    }
+    if (pg.level && pg.level !== 'ok' && pg.level !== 'no_plugin') {
+      rescueIssues++;
+      alerts.push({
+        type: 'danger', tag: tr('可选补丁异常', 'Patch Notice'),
+        text: tr(`补丁当前状态为「${pgLabel}」：${pg.note || '建议先退出 DSH 后一键重装修复。'}`,
+                 `Optional patch status is "${pgLabel}". Open Rescue Center to inspect or repair.`),
+        btn: tr('去修复', 'Open Rescue'), act: () => switchView('rescue')
+      });
+    }
+    if (!rt.ok) {
+      rescueIssues++;
+      alerts.push({
+        type: 'danger', tag: tr('Runtime 缺失', 'Runtime Missing'),
+        text: isEn() ? 'Built-in pnpm/python runtime files are missing — plugin updates may fail.' : (rt.info || '内置 pnpm/python runtime 缺失，插件更新将会失败。'),
+        btn: tr('立即恢复', 'Check / Restore'), act: () => runTask('runtime_check', tr('内置 Runtime 检查与恢复', 'Check / Restore Runtime'))
+      });
+    }
+    const hasClientUpd = !!(dcu && dcu.ok && dcu.hasUpdate);
+    if (hasClientUpd && !dcu.purgeBlocked && outdatedCount > 0) {
+      alerts.push({
+        type: 'warn', tag: tr('本体 + 插件可更新', 'Client + Plugins Update'),
+        text: tr(`发现 DSH 本体 v${dcu.currentVersion} → v${dcu.latestVersion}（${dcu.sizeMb} MB）以及 ${outdatedCount} 个插件可更新，支持全程只关一次 DSH 一站式全部升完。`,
+                 `DSH v${dcu.currentVersion} → v${dcu.latestVersion} (${dcu.sizeMb} MB) and ${outdatedCount} plugin(s) can be updated together in one pass.`),
+        btn: tr('一键全量更新', 'Update All'), act: () => runTask('update_everything', tr('一站式全量更新（DSH 本体 + 全部插件）', 'Update All (Client + Plugins)'))
+      });
+    } else if (hasClientUpd) {
+      if (dcu.purgeBlocked) {
+        rescueIssues++;
+        alerts.push({
+          type: 'danger', tag: tr('DSH 新版拦截', 'Client Update Held'),
+          text: tr(`发现 DSH 官方新版 v${dcu.latestVersion}，但当前可选补丁暂不支持，请先更新补丁后再升。`,
+                   `DSH v${dcu.latestVersion} is available, but your optional patch does not support it yet.`),
+          btn: tr('查看详情', 'Details'), act: () => switchView('rescue')
+        });
+      } else {
+        alerts.push({
+          type: 'warn', tag: tr('DSH 客户端新版', 'DSH Update Available'),
+          text: tr(`发现 DeepSeek Harness 新版 v${dcu.currentVersion} → v${dcu.latestVersion}（约 ${dcu.sizeMb} MB）。`,
+                   `DeepSeek Harness v${dcu.currentVersion} → v${dcu.latestVersion} (~${dcu.sizeMb} MB) is ready for silent upgrade.`),
+          btn: tr('一键下载并升级', 'Upgrade Now'), act: () => runTask('upgrade_dsh_client', tr('一站式下载并升级 DSH 客户端', 'Upgrade DSH Client'))
+        });
+      }
+    } else if (pend) {
+      rescueIssues++;
+      alerts.push({
+        type: 'warn', tag: tr('待装更新包', 'Pending Installer'),
+        text: tr(`发现已下载的 DSH 更新包 ${pend.name}（${pend.sizeMb} MB），若自动升级失败可一键接管安装。`,
+                 `Found downloaded installer ${pend.name} (${pend.sizeMb} MB) ready to install safely.`),
+        btn: tr('接管安装', 'Install Now'), act: () => runTask('fix_dsh_update', tr('修复 DSH 更新失败', 'Install Pending DSH Update'))
+      });
+    }
+    if (cp.unexempted > 0) {
+      rescueIssues++;
+      alerts.push({
+        type: 'warn', tag: tr('版本不兼容', 'Version Mismatch'),
+        text: tr(`有 ${cp.unexempted} 个插件与当前宿主版本不兼容，可能被自动跳过。`,
+                 `${cp.unexempted} plugin(s) declare an incompatible engines.dsh range and may be skipped.`),
+        btn: tr('授予豁免', 'Grant Exemptions'), act: () => runTask('compat_fix', tr('插件版本兼容检查与豁免', 'Plugin Compatibility Fix'))
+      });
+    }
+    if (outdatedCount > 0 && !(hasClientUpd && !dcu.purgeBlocked)) {
+      alerts.push({
+        type: 'info', tag: tr('插件可更新', 'Plugin Updates'),
+        text: tr(`有 ${outdatedCount} 个插件有新版本可用${running ? '（更新时将提示先关闭 DSH）' : ''}。`,
+                 `${outdatedCount} plugin update(s) available${running ? ' (will prompt to close DSH first)' : ''}.`),
+        btn: tr('一键更新全部', 'Update All'), act: () => runTask('update_everything', tr('一站式全量更新（DSH 本体 + 全部插件）', 'Update All'))
+      });
+    }
+
+    const navR = document.getElementById('navRescueBadge');
+    navR.style.display = rescueIssues > 0 ? 'inline-block' : 'none';
+    navR.textContent = rescueIssues;
+
+    const stack = document.getElementById('alertStack');
+    stack.innerHTML = '';
+    alerts.forEach(a => {
+      const div = document.createElement('div');
+      div.className = 'alert-banner ' + a.type;
+      div.innerHTML = `
+        <div class="alert-left">
+          <span class="alert-tag">${escapeHtml(a.tag)}</span>
+          <span>${escapeHtml(a.text)}</span>
+        </div>
+      `;
+      const actionsWrap = document.createElement('div');
+      actionsWrap.style.cssText = 'display:flex;gap:6px;flex-shrink:0';
+      if (a.extraBtn && a.extraAct) {
+        const eb = document.createElement('button');
+        eb.className = 'btn btn-sm';
+        eb.textContent = a.extraBtn;
+        eb.onclick = a.extraAct;
+        actionsWrap.appendChild(eb);
+      }
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-sm ' + (a.type === 'danger' ? 'btn-danger' : (a.type === 'warn' ? 'btn-warn' : 'btn-primary'));
+      btn.textContent = a.btn;
+      btn.setAttribute('data-task-btn', '');
+      if (state.running) btn.disabled = true;
+      btn.onclick = a.act;
+      actionsWrap.appendChild(btn);
+      div.appendChild(actionsWrap);
+      stack.appendChild(div);
+    });
+
+    renderPluginsTable();
+  }
+
+  const _preloaded = window.__PRELOADED_ASSETS__ || {};
+  let _assetsCached = {
+    iconDataUrl: _preloaded.iconDataUrl || '',
+    jiminaiAvatarUrl: _preloaded.jiminaiAvatarUrl || '',
+    patSfx: null,
+  };
+  async function refreshAll(toast = false) {
+    const btn = document.getElementById('btnRefresh');
+    btn.disabled = true;
+    try {
+      const needAssets = !_assetsCached.patSfx;
+      const data = await apiCall('get_dashboard', needAssets);
+      if (needAssets) {
+        if (data.iconDataUrl) _assetsCached.iconDataUrl = data.iconDataUrl;
+        if (data.jiminaiAvatarUrl) _assetsCached.jiminaiAvatarUrl = data.jiminaiAvatarUrl;
+        if (data.patSfx) _assetsCached.patSfx = data.patSfx;
+      }
+      if (!data.iconDataUrl) data.iconDataUrl = _assetsCached.iconDataUrl;
+      if (!data.jiminaiAvatarUrl) data.jiminaiAvatarUrl = _assetsCached.jiminaiAvatarUrl;
+      if (!data.patSfx) data.patSfx = _assetsCached.patSfx;
+      renderDashboard(data);
+      if (toast) showToast(tr('状态已刷新', 'Dashboard refreshed'));
+    } catch (e) {
+      showToast(tr('读取状态失败：', 'Failed to load status: ') + e.message, 'err');
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  // Boot
+  initTheme();
+  applyLang(_preloaded.uiLang || (function(){ try { return localStorage.getItem('dsh-toolbox-lang') || 'zh-CN'; } catch { return 'zh-CN'; } })());
+  let _booted = false;
+  function bootOnce() {
+    if (_booted) return;
+    if (!window.pywebview || !window.pywebview.api) return;
+    _booted = true;
+    refreshAll(false);
+  }
+  window.addEventListener('pywebviewready', bootOnce);
+  setTimeout(bootOnce, 400);
+</script>
+</body>
+</html>
